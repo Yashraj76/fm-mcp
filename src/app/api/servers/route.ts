@@ -42,11 +42,11 @@ export const GET = withAuth(async (req, { params, userId }) => {
           createdAt: true,
           updatedAt: true,
           connections: { select: { isActive: true } },
-          tools: { where: { isEnabled: true }, select: { isEnabled: true } },
+          tools: { where: { isEnabled: true, deletedAt: null }, select: { isEnabled: true } },
           // Only existence matters for the "not deployed" health flag.
           deployments: { take: 1, select: { status: true } },
           _count: {
-            select: { tools: true, deployments: true, branches: true, connections: true },
+            select: { tools: { where: { deletedAt: null } }, deployments: true, branches: true, connections: true },
           },
         },
       })
@@ -70,7 +70,7 @@ export const GET = withAuth(async (req, { params, userId }) => {
           orderBy: { isDefault: 'desc' },
         },
         tools: {
-          where: { isEnabled: true },
+          where: { isEnabled: true, deletedAt: null },
           select: { id: true, name: true, isEnabled: true, category: true, sortOrder: true },
         },
         deployments: {
@@ -92,7 +92,7 @@ export const GET = withAuth(async (req, { params, userId }) => {
         },
         _count: {
           select: {
-            tools: true,
+            tools: { where: { deletedAt: null } },
             deployments: true,
             branches: true,
             connections: true,

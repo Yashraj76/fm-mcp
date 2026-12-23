@@ -83,19 +83,12 @@ interface BranchDiff {
   summary: { added: number; modified: number; deleted: number; unchanged: number }
 }
 
-interface BranchTool {
-  id: string
-  name: string
-  isEnabled: boolean
-  category: string | null
-}
-
 interface BranchItem {
   id: string
   name: string
   status: string
   isDefault: boolean
-  tools: BranchTool[]
+  _count?: { tools: number; deployments: number }
   commitMessage: string | null
   createdAt: string
   updatedAt: string
@@ -611,7 +604,7 @@ export function BranchesPage() {
                       <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
                         <span className="flex items-center gap-1">
                           <Wrench className="size-3" />
-                          {defaultBranch.tools?.length ?? 0} tools
+                          {defaultBranch._count?.tools ?? 0} tools
                         </span>
                         {defaultBranch.commitMessage && (
                           <span className="flex items-center gap-1">
@@ -675,7 +668,7 @@ export function BranchesPage() {
                           <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground flex-wrap">
                             <span className="flex items-center gap-1">
                               <Wrench className="size-3" />
-                              {branch.tools?.length ?? 0} tools
+                              {branch._count?.tools ?? 0} tools
                             </span>
                             {branch.commitMessage && (
                               <span className="flex items-center gap-1 truncate max-w-48">

@@ -2,7 +2,7 @@ import { z, ZodError } from 'zod';
 import { apiSuccess, apiNotFound, apiError, apiServerError, apiValidationFailed } from '@/lib/utils/api-response';
 import { prisma } from '@/lib/prisma';
 import { log, LOG_ACTIONS } from '@/lib/logging/logger';
-import { getEffectiveTools } from '@/lib/branching';
+import { EFFECTIVE_BRANCH_TOOL_WHERE, getEffectiveTools } from '@/lib/branching';
 import { withAuth } from "@/lib/auth/api-guard";
 import { logger } from '@/lib/logger'
 const CreateBranchSchema = z.object({
@@ -22,7 +22,7 @@ export const GET = withAuth(async (_, { params, userId }) => {
     const branches = await prisma.branch.findMany({
       where: { serverId: params.id },
       include: {
-        _count: { select: { tools: true, deployments: true } },
+        _count: { select: { tools: { where: EFFECTIVE_BRANCH_TOOL_WHERE }, deployments: true } },
         // select-only: this route returns rows unsanitized (no toSafeBranch),
         // so never pull the full FMConnection here — it carries credentials.
         connectionOverride: { select: { id: true, name: true, database: true } },

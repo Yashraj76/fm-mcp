@@ -69,7 +69,7 @@ export const GET = withAuth(async (_request, { params, userId }) => {
       apiKey: true,
       _count: {
         select: {
-          tools: true,
+          tools: { where: { deletedAt: null } },
           deployments: true,
           branches: true,
           connections: true,

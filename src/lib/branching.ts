@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { db } from './db';
 import { safeParseJSON } from './utils/safe-parse';
 
@@ -125,6 +126,24 @@ export async function resolveServerBranch(
 }
 
 /**
+ * Which BranchTool rows count as live on their branch. Shared by getEffectiveTools
+ * and the branch tool counts so the two can't disagree.
+ *
+ * On a feature branch, action='added' means the tool belongs to this branch — include
+ * it even if Tool.deletedAt is set (the delete will be cleared when the branch is merged).
+ * This must not apply to the default branch: every tool created there is also 'added',
+ * so soft-deleted tools would stay live on the MCP endpoint.
+ * All other tools are only shown when the base Tool is not soft-deleted.
+ */
+export const EFFECTIVE_BRANCH_TOOL_WHERE = {
+  action: { not: 'deleted' },
+  OR: [
+    { action: 'added', branch: { isDefault: false } },
+    { tool: { deletedAt: null } },
+  ],
+} satisfies Prisma.BranchToolWhereInput
+
+/**
  * Return the effective tool list for a branch.
  *
  * Each `BranchTool` row links a base `Tool` with an optional JSON override blob.
@@ -134,16 +153,7 @@ export async function getEffectiveTools(branchId: string) {
   const branchTools = await db.branchTool.findMany({
     where: {
       branchId,
-      action: { not: 'deleted' },
-      // On a feature branch, action='added' means the tool belongs to this branch — include
-      // it even if Tool.deletedAt is set (the delete will be cleared when the branch is merged).
-      // This must not apply to the default branch: every tool created there is also 'added',
-      // so soft-deleted tools would stay live on the MCP endpoint.
-      // All other tools are only shown when the base Tool is not soft-deleted.
-      OR: [
-        { action: 'added', branch: { isDefault: false } },
-        { tool: { deletedAt: null } },
-      ],
+      ...EFFECTIVE_BRANCH_TOOL_WHERE,
     },
     include: { tool: { include: { server: { include: { connections: { include: { connection: true } } } } } } },
     orderBy: { createdAt: 'asc' },

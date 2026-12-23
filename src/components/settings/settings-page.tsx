@@ -269,7 +269,7 @@ function ApiTokensCard() {
 export function SettingsPage() {
   const queryClient = useQueryClient()
   const { theme: activeTheme, setTheme } = useTheme()
-  const { data: settings, isLoading } = useQuery<SettingsData>({
+  const { data: settings, isLoading, isError, refetch, isFetching } = useQuery<SettingsData>({
     queryKey: ['settings'],
     queryFn: async () => { 
       const d = await api.get<any>('/api/settings'); 
@@ -391,6 +391,15 @@ export function SettingsPage() {
           </Button>
         </div>
       </div>
+
+      {isError && (
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+          <p className="text-sm text-destructive">Could not load your saved settings. The AI settings below are defaults, not your saved values.</p>
+          <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
+            <RefreshCw className={isFetching ? 'size-4 animate-spin' : 'size-4'} /> Retry
+          </Button>
+        </div>
+      )}
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* General */}
