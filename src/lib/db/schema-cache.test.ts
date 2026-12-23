@@ -70,7 +70,7 @@ async function runTests() {
       console.log('  ✓ Name-only update does not trigger cache invalidation')
     }
 
-    // ── 2. invalidateConnectionSchemaCache — deletes all three models ────────
+    // ── 2. invalidateConnectionSchemaCache — deletes both models ────────
     console.log('\nTesting invalidateConnectionSchemaCache...')
     {
       const calls: string[] = []
@@ -79,11 +79,6 @@ async function runTests() {
         assert.deepStrictEqual(opts, { where: { connectionId: 'conn-123' } })
         calls.push('browsedSchema.deleteMany')
         return Promise.resolve({ count: 1 })
-      })
-      mockPrismaMethod('fMSchemaCache', 'deleteMany', (opts: any) => {
-        assert.deepStrictEqual(opts, { where: { connectionId: 'conn-123' } })
-        calls.push('fMSchemaCache.deleteMany')
-        return Promise.resolve({ count: 3 })
       })
       mockPrismaMethod('relationshipGraph', 'deleteMany', (opts: any) => {
         assert.deepStrictEqual(opts, { where: { connectionId: 'conn-123' } })
@@ -94,16 +89,14 @@ async function runTests() {
       const counts = await invalidateConnectionSchemaCache('conn-123')
 
       assert.strictEqual(counts.browsedSchema, 1, 'browsedSchema count mismatch')
-      assert.strictEqual(counts.schemaCache, 3, 'schemaCache count mismatch')
       assert.strictEqual(counts.relationshipGraph, 1, 'relationshipGraph count mismatch')
-      assert.strictEqual(calls.length, 3, 'Expected exactly 3 deleteMany calls')
+      assert.strictEqual(calls.length, 2, 'Expected exactly 2 deleteMany calls')
       assert.ok(calls.includes('browsedSchema.deleteMany'), 'Missing browsedSchema.deleteMany')
-      assert.ok(calls.includes('fMSchemaCache.deleteMany'), 'Missing fMSchemaCache.deleteMany')
       assert.ok(calls.includes('relationshipGraph.deleteMany'), 'Missing relationshipGraph.deleteMany')
 
-      console.log('  ✓ Deletes BrowsedSchema, FMSchemaCache, and RelationshipGraph')
+      console.log('  ✓ Deletes BrowsedSchema and RelationshipGraph')
       console.log('  ✓ Each deleteMany called with correct connectionId filter')
-      console.log('  ✓ Returns delete counts for all three models')
+      console.log('  ✓ Returns delete counts for both models')
     }
 
     // ── 3. invalidateConnectionSchemaCache — uses supplied tx client ─────────
@@ -120,13 +113,6 @@ async function runTests() {
             return Promise.resolve({ count: 0 })
           },
         },
-        fMSchemaCache: {
-          deleteMany: (opts: any) => {
-            assert.deepStrictEqual(opts, { where: { connectionId: 'conn-tx-456' } })
-            txCalls.push('tx.fMSchemaCache.deleteMany')
-            return Promise.resolve({ count: 2 })
-          },
-        },
         relationshipGraph: {
           deleteMany: (opts: any) => {
             assert.deepStrictEqual(opts, { where: { connectionId: 'conn-tx-456' } })
@@ -139,9 +125,8 @@ async function runTests() {
       const counts = await invalidateConnectionSchemaCache('conn-tx-456', fakeTx)
 
       assert.strictEqual(counts.browsedSchema, 0)
-      assert.strictEqual(counts.schemaCache, 2)
       assert.strictEqual(counts.relationshipGraph, 1)
-      assert.strictEqual(txCalls.length, 3, 'Expected 3 tx calls')
+      assert.strictEqual(txCalls.length, 2, 'Expected 2 tx calls')
       console.log('  ✓ Uses the supplied transaction client instead of the default db client')
     }
 
@@ -149,12 +134,10 @@ async function runTests() {
     console.log('\nTesting invalidateConnectionSchemaCache with no existing cache rows...')
     {
       mockPrismaMethod('browsedSchema', 'deleteMany', () => Promise.resolve({ count: 0 }))
-      mockPrismaMethod('fMSchemaCache', 'deleteMany', () => Promise.resolve({ count: 0 }))
       mockPrismaMethod('relationshipGraph', 'deleteMany', () => Promise.resolve({ count: 0 }))
 
       const counts = await invalidateConnectionSchemaCache('conn-nocache')
       assert.strictEqual(counts.browsedSchema, 0)
-      assert.strictEqual(counts.schemaCache, 0)
       assert.strictEqual(counts.relationshipGraph, 0)
       console.log('  ✓ Zero-row deletion does not throw')
     }

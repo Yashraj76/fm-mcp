@@ -34,18 +34,16 @@ export function connectionUpdateAffectsSchema(update: Record<string, unknown>): 
 export async function invalidateConnectionSchemaCache(
   connectionId: string,
   tx?: any,
-): Promise<{ browsedSchema: number; schemaCache: number; relationshipGraph: number }> {
+): Promise<{ browsedSchema: number; relationshipGraph: number }> {
   const client: typeof db = tx ?? db
 
-  const [browsedSchema, schemaCache, relationshipGraph] = await Promise.all([
+  const [browsedSchema, relationshipGraph] = await Promise.all([
     client.browsedSchema.deleteMany({ where: { connectionId } }),
-    client.fMSchemaCache.deleteMany({ where: { connectionId } }),
     client.relationshipGraph.deleteMany({ where: { connectionId } }),
   ])
 
   return {
     browsedSchema: browsedSchema.count,
-    schemaCache: schemaCache.count,
     relationshipGraph: relationshipGraph.count,
   }
 }
