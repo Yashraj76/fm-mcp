@@ -12,11 +12,30 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Reads must finish within this window, otherwise the UI would sit on a loader
+ * forever. Mutations have no default limit: AI generation legitimately runs for
+ * minutes. Pass your own `signal` to override.
+ */
+export const READ_TIMEOUT_MS = 20_000
+
 export async function apiFetch<T>(url: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(url, options)
-  
+  const isRead = !options?.method || options.method === 'GET'
+  const signal = options?.signal ?? (isRead ? AbortSignal.timeout(READ_TIMEOUT_MS) : undefined)
+
+  let res: Response
+  let text: string
+  try {
+    res = await fetch(url, { ...options, signal })
+    text = await res.text()
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'TimeoutError') {
+      throw new ApiError('The server took too long to respond. Please try again.', 0, 'TIMEOUT')
+    }
+    throw err
+  }
+
   let json: any = null
-  const text = await res.text()
   
   if (text) {
     try {
@@ -48,6 +67,16 @@ export async function apiFetch<T>(url: string, options?: RequestInit): Promise<T
   }
 
   return text as unknown as T
+}
+
+/**
+ * Retry policy for queries: retry once for network and server errors, never for
+ * 4xx responses or timeouts, where a retry only delays the error message.
+ */
+export function shouldRetryQuery(failureCount: number, error: unknown): boolean {
+  if (failureCount >= 1) return false
+  if (error instanceof ApiError) return error.code !== 'TIMEOUT' && error.status >= 500
+  return true
 }
 
 export const api = {

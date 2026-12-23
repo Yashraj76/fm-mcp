@@ -2,9 +2,9 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isAuthOrPublicPath } from './public-paths';
 
-// Maximum time (ms) to wait for Supabase auth.getUser() inside middleware.
+// Maximum time (ms) to wait for the Supabase session check inside middleware.
 // Prevents MIDDLEWARE_INVOCATION_TIMEOUT on Vercel when Supabase is slow.
-const GETUSER_TIMEOUT_MS = 5_000;
+const AUTH_TIMEOUT_MS = 5_000;
 
 export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -17,7 +17,7 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.next({ request });
   }
 
-  // Auth/public pages render without a session. Skipping getUser() here means
+  // Auth/public pages render without a session. Skipping the session check here means
   // /login and /signup are always fast, even if Supabase is temporarily slow.
   if (isAuthOrPublicPath(pathname)) {
     return NextResponse.next({ request });
@@ -54,23 +54,25 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // Wrap getUser() in a timeout so a slow or unreachable Supabase instance
+  // getClaims() verifies the JWT signature locally (and refreshes an expired
+  // session), so page navigations don't wait on a Supabase network call the way
+  // getUser() does. Wrap it in a timeout so a slow or unreachable Supabase instance
   // cannot cause MIDDLEWARE_INVOCATION_TIMEOUT on Vercel.
-  let user: { id: string } | null = null;
+  let isAuthenticated = false;
   try {
     const { data } = await Promise.race([
-      supabase.auth.getUser(),
+      supabase.auth.getClaims(),
       new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('supabase-auth-timeout')), GETUSER_TIMEOUT_MS)
+        setTimeout(() => reject(new Error('supabase-auth-timeout')), AUTH_TIMEOUT_MS)
       ),
     ]);
-    user = data.user;
+    isAuthenticated = !!data?.claims?.sub;
   } catch {
     // Timed out or network error — treat as unauthenticated.
     // Protected pages redirect to /login; users can retry after Supabase recovers.
   }
 
-  if (!user) {
+  if (!isAuthenticated) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     return NextResponse.redirect(url);

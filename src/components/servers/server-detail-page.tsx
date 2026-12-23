@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useAppStore } from '@/lib/store'
 import Link from 'next/link'
-import { api } from '@/lib/utils/api-client'
+import { api, ApiError } from '@/lib/utils/api-client'
 import { cn } from '@/lib/utils'
 import { toolKeys, invalidateToolLists } from '@/lib/query-keys'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
@@ -339,7 +339,7 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
   })
 
   // Server detailed schema fetch
-  const { data: server, isLoading, isError } = useQuery<ServerDetail>({
+  const { data: server, isLoading, isError, error, refetch } = useQuery<ServerDetail>({
     queryKey: ['server', currentServerId, localRefreshKey],
     queryFn: () => api.get<ServerDetail>(`/api/servers/${currentServerId}`),
     enabled: !!currentServerId,
@@ -374,6 +374,27 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
     }
   }, [server, currentBranchId, setCurrentBranch])
 
+  // Check for errors before the skeleton: a failed request also leaves `server`
+  // undefined, so the skeleton would otherwise stay on screen forever.
+  if (isError) {
+    const isMissing = (error as ApiError | null)?.status === 404
+    return (
+      <div className="p-6">
+        <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-500 space-y-3">
+          <p>{isMissing ? 'This server no longer exists.' : error?.message || 'Failed to load server details.'}</p>
+          <div className="flex gap-2">
+            {!isMissing && (
+              <Button variant="outline" size="sm" onClick={() => refetch()}>Retry</Button>
+            )}
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/servers">Back to servers</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   if (isLoading || !server) {
     return (
       <div className="p-6 space-y-4">
@@ -383,16 +404,6 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
         </div>
         <Skeleton className="h-32 w-full" />
         <Skeleton className="h-64 w-full" />
-      </div>
-    )
-  }
-
-  if (isError || !server) {
-    return (
-      <div className="p-6">
-        <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-500">
-          Failed to load server details.
-        </div>
       </div>
     )
   }

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
+import { cache } from 'react';
 
 export interface SessionUser {
   id: string;
@@ -18,11 +19,13 @@ function toSessionUser(claims: { sub?: string; email?: string } | null | undefin
 
 // Use in Server Components and Route Handlers
 // Returns user or null (does NOT redirect)
-export async function getCurrentUser(): Promise<SessionUser | null> {
+// cache() dedupes within one server render: the root layout, protected layout
+// and UserNav all ask for the user, and each lookup can be a network call.
+export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   return toSessionUser(data?.claims);
-}
+});
 
 // Use in protected layouts and API routes
 // Returns user or redirects to /login

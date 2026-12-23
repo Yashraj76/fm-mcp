@@ -291,7 +291,7 @@ export function BranchesPage() {
   const setShowBranchDialog = useAppStore((s) => s.setShowBranchDialog)
 
 
-  const { data: servers = [] } = useQuery<ServerItem[]>({
+  const { data: servers = [], isLoading: isLoadingServers, isError: isServersError, refetch: refetchServers } = useQuery<ServerItem[]>({
     queryKey: ['servers', 'summary'],
     queryFn: () => api.get<ServerItem[]>('/api/servers?summary=true'),
   })
@@ -329,7 +329,6 @@ export function BranchesPage() {
       }
     },
     enabled: !!currentServerId,
-    retry: 1,
   })
 
   const [branchTab, setBranchTab] = useState<'branches' | 'activity'>('branches')
@@ -444,7 +443,18 @@ export function BranchesPage() {
             Select a server to manage its branches
           </p>
         </div>
-        {servers.length === 0 ? (
+        {isLoadingServers ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-20 w-full" />)}
+          </div>
+        ) : isServersError ? (
+          <Card className="border-destructive/30 bg-destructive/5">
+            <CardContent className="p-6 text-center">
+              <p className="text-sm text-destructive font-medium">Failed to load servers</p>
+              <Button variant="outline" size="sm" className="mt-3" onClick={() => refetchServers()}>Retry</Button>
+            </CardContent>
+          </Card>
+        ) : servers.length === 0 ? (
           <Card className="flex flex-col items-center justify-center py-16">
             <Server className="size-12 text-muted-foreground/50 mb-4" />
             <h3 className="text-lg font-semibold mb-1">No servers available</h3>

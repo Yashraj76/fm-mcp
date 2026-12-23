@@ -25,24 +25,23 @@ export const GET = withAuth(async (req, { params, userId }) => {
     const limit = parseInt(searchParams.get('limit') ?? '20');
     const { id: serverId } = params;
 
-    const server = await prisma.mcpServer.findFirst({
-      where: { id: serverId, userId }
-    });
+    const [server, deployments] = await Promise.all([
+      prisma.mcpServer.findFirst({ where: { id: serverId, userId }, select: { id: true } }),
+      prisma.deployment.findMany({
+        where: { serverId, server: { userId } },
+        orderBy: { createdAt: 'desc' },
+        take: limit,
+        select: {
+          id: true, version: true, changelog: true, status: true,
+          isLive: true, deployedAt: true, branchId: true, snapshot: true,
+          createdAt: true,
+          branch: { select: { name: true } },
+        },
+      }),
+    ]);
     if (!server) {
       return apiNotFound('Server not found');
     }
-
-    const deployments = await prisma.deployment.findMany({
-      where: { serverId },
-      orderBy: { createdAt: 'desc' },
-      take: limit,
-      select: {
-        id: true, version: true, changelog: true, status: true,
-        isLive: true, deployedAt: true, branchId: true, snapshot: true,
-        createdAt: true,
-        branch: { select: { name: true } },
-      },
-    });
 
     // Shape response to match what DeploymentsPage expects
     const shaped = deployments.map((d) => {
@@ -61,7 +60,8 @@ export const GET = withAuth(async (req, { params, userId }) => {
         rollbackFrom: null,
         toolCount,
         createdAt: d.createdAt,
-        snapshot: d.snapshot,
+        // snapshot is deliberately omitted (a full copy of every tool, per row)
+        // — the UI loads it on demand from GET /api/deployments/[id]?full=true.
       };
     });
 

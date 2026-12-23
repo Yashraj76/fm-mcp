@@ -100,18 +100,18 @@ export function DashboardPage() {
   const setShowServerDialog = useAppStore((s) => s.setShowServerDialog)
   const setShowToolDialog = useAppStore((s) => s.setShowToolDialog)
 
-  const { data: stats, isLoading: statsLoading } = useQuery<Stats>({
+  const { data: stats, isLoading: statsLoading, isError: statsError, refetch: refetchStats } = useQuery<Stats>({
     queryKey: ['stats'],
     queryFn: () => api.get<Stats>('/api/stats'),
   })
 
-  const { data: connections } = useQuery<ConnectionSummary[]>({
+  const { data: connections, isLoading: connectionsLoading, isError: connectionsError } = useQuery<ConnectionSummary[]>({
     queryKey: ['connections-summary'],
     queryFn: () => api.get<ConnectionSummary[]>('/api/connections'),
   })
 
   // Fetch real activity logs from Turso (replaces static mockActivities)
-  const { data: recentActivities = [] } = useQuery<RecentActivity[]>({
+  const { data: recentActivities = [], isLoading: activityLoading, isError: activityError } = useQuery<RecentActivity[]>({
     queryKey: ['recent-activity'],
     queryFn: async () => {
       const logs = await api.get<any[]>('/api/logs?limit=6')
@@ -159,6 +159,12 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      {statsError && (
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+          <p className="text-sm text-destructive">Could not load dashboard statistics. The numbers below may be missing.</p>
+          <Button variant="outline" size="sm" onClick={() => refetchStats()}>Retry</Button>
+        </div>
+      )}
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {statsLoading
@@ -264,7 +270,11 @@ export function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-3 max-h-64 overflow-y-auto">
-              {recentActivities.length === 0 ? (
+              {activityLoading ? (
+                Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)
+              ) : activityError ? (
+                <p className="text-sm text-destructive text-center py-4">Could not load recent activity</p>
+              ) : recentActivities.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-4">No activity yet</p>
               ) : null}
               {recentActivities.map((activity) => {
@@ -314,7 +324,13 @@ export function DashboardPage() {
           </div>
         </CardHeader>
         <CardContent>
-          {!connections || connections.length === 0 ? (
+          {connectionsLoading ? (
+            <div className="space-y-3">
+              {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
+            </div>
+          ) : connectionsError ? (
+            <p className="text-sm text-destructive text-center py-8">Could not load connections</p>
+          ) : !connections || connections.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <Database className="size-8 mx-auto mb-2 opacity-50" />
               <p className="text-sm">No connections configured yet</p>

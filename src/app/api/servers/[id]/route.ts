@@ -26,7 +26,14 @@ const updateServerSchema = z.object({
 export const GET = withAuth(async (_request, { params, userId }) => {
   try {
     const { id } = await params
-    const server = await getMcpServer(id, userId, {
+    // The "Deployed Tools" tab reads deployments[0].snapshot — fetch that one
+    // blob alongside the server rather than pulling it for all 10 deployments.
+    const latestDeploymentQuery = db.deployment.findFirst({
+      where: { serverId: id, server: { userId } },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, snapshot: true },
+    })
+    const serverQuery = getMcpServer(id, userId, {
       connections: {
         include: {
           connection: {
@@ -70,20 +77,15 @@ export const GET = withAuth(async (_request, { params, userId }) => {
       },
     })
 
+    const [server, latestDeployment] = await Promise.all([serverQuery, latestDeploymentQuery])
+
     if (!server) {
       return apiNotFound('Server not found')
     }
 
-    // The "Deployed Tools" tab reads deployments[0].snapshot — fetch that one
-    // blob rather than pulling snapshots for all 10 listed deployments.
     const deployments = (server as { deployments?: Array<{ id: string; snapshot?: string }> }).deployments
-    if (deployments && deployments.length > 0) {
-      const latest = await db.deployment.findUnique({
-        where: { id: deployments[0].id },
-        select: { snapshot: true },
-      })
-      deployments[0].snapshot = latest?.snapshot
-    }
+    const latestListed = deployments?.find((d) => d.id === latestDeployment?.id)
+    if (latestListed) latestListed.snapshot = latestDeployment?.snapshot
 
     return apiSuccess(toSafeServer(server))
   } catch (error) {

@@ -15,7 +15,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useToast } from '@/hooks/use-toast'
-import { api } from '@/lib/utils/api-client'
+import { api, READ_TIMEOUT_MS } from '@/lib/utils/api-client'
 import {
   Plus, Database, MoreVertical, Pencil, Zap, Trash2,
   Server, CircleDot, Layout, ServerIcon, ChevronRight, CheckCircle2,
@@ -96,7 +96,7 @@ export function ConnectionsPage() {
       const url = pageParam
         ? `/api/connections?cursor=${pageParam}`
         : '/api/connections'
-      const res = await fetch(url)
+      const res = await fetch(url, { signal: AbortSignal.timeout(READ_TIMEOUT_MS) })
       const json = await res.json()
       if (!res.ok || json.success === false)
         throw new Error(json.error || 'Failed to load connections')

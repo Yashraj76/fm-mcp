@@ -5,22 +5,20 @@ import { withAuth } from "@/lib/auth/api-guard";
 import { logger } from '@/lib/logger'
 export const GET = withAuth(async (req, { params, userId }) => {
   try {
-    const server = await prisma.mcpServer.findFirst({
-      where: { id: params.id, userId }
-    });
-    if (!server) {
-      return apiNotFound('Server not found');
-    }
-
     const { searchParams } = new URL(req.url);
     const action = searchParams.get('action') ?? undefined;
     const entityType = searchParams.get('entityType') ?? undefined;
     const limit = Math.min(parseInt(searchParams.get('limit') ?? '50'), 200);
     const cursor = searchParams.get('cursor') ?? undefined;
 
-    const logs = await prisma.activityLog.findMany({
+    const serverQuery = prisma.mcpServer.findFirst({
+      where: { id: params.id, userId },
+      select: { id: true },
+    });
+    const logsQuery = prisma.activityLog.findMany({
       where: {
         serverId: params.id,
+        server: { userId },
         ...(action ? { action } : {}),
         ...(entityType ? { entityType } : {}),
       },
@@ -28,6 +26,11 @@ export const GET = withAuth(async (req, { params, userId }) => {
       take: limit + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     });
+
+    const [server, logs] = await Promise.all([serverQuery, logsQuery]);
+    if (!server) {
+      return apiNotFound('Server not found');
+    }
 
     const hasMore = logs.length > limit;
     const data = hasMore ? logs.slice(0, limit) : logs;

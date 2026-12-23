@@ -15,25 +15,26 @@ import { logger } from '@/lib/logger'
 // POST: add a new tool to this branch only
 export const GET = withAuth(async (_, { params, userId }) => {
     try {
-    const branch = await prisma.branch.findFirst({
-      where: {
-        id: params.id,
-        server: { userId }
-      }
-    });
+    // Fetch in parallel (one less sequential round trip); the ownership check
+    // still gates the response.
+    const [branch, branchTools] = await Promise.all([
+      prisma.branch.findFirst({
+        where: { id: params.id, server: { userId } },
+        select: { id: true },
+      }),
+      prisma.branchTool.findMany({
+        where: {
+          branchId: params.id,
+          action: { not: 'deleted' },
+          tool: { deletedAt: null },
+        },
+        include: { tool: true },
+        orderBy: { createdAt: 'asc' },
+      }) as Promise<any[]>,
+    ]);
     if (!branch) {
       return apiNotFound('Branch not found');
     }
-
-    const branchTools = await prisma.branchTool.findMany({
-      where: {
-        branchId: params.id,
-        action: { not: 'deleted' },
-        tool: { deletedAt: null },
-      },
-      include: { tool: true },
-      orderBy: { createdAt: 'asc' },
-    }) as any[];
 
     // Merge override data into tool records and convert to safe DTO
     const tools = branchTools.map(bt => {

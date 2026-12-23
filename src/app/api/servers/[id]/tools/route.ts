@@ -46,22 +46,20 @@ export const GET = withAuth(async (request, { params, userId }) => {
     const branchId = searchParams.get('branchId')
     const category = searchParams.get('category')
 
-    const server = await db.mcpServer.findFirst({
-      where: { id, userId }
-    })
-    if (!server) {
-      return apiNotFound('Server not found')
-    }
+    // Ownership checks run alongside the tool query to avoid extra sequential
+    // round trips; nothing is returned unless they pass.
+    const serverQuery = db.mcpServer.findFirst({ where: { id, userId }, select: { id: true } })
 
     let tools;
     if (branchId) {
-      const branchExists = await db.branch.findFirst({
-        where: { id: branchId, serverId: id }
-      });
-      if (!branchExists) {
-        return apiNotFound('Branch not found for this server');
-      }
-      tools = await getEffectiveTools(branchId);
+      const [server, branchExists, effectiveTools] = await Promise.all([
+        serverQuery,
+        db.branch.findFirst({ where: { id: branchId, serverId: id }, select: { id: true } }),
+        getEffectiveTools(branchId),
+      ])
+      if (!server) return apiNotFound('Server not found')
+      if (!branchExists) return apiNotFound('Branch not found for this server')
+      tools = effectiveTools;
       if (category) {
         tools = tools.filter((t: any) => t.category === category);
       }
@@ -73,15 +71,20 @@ export const GET = withAuth(async (request, { params, userId }) => {
         whereClause.category = category
       }
 
-      tools = await db.tool.findMany({
-        where: whereClause,
-        orderBy: { sortOrder: 'asc' },
-        include: {
-          _count: {
-            select: { executions: true },
+      const [server, serverTools] = await Promise.all([
+        serverQuery,
+        db.tool.findMany({
+          where: whereClause,
+          orderBy: { sortOrder: 'asc' },
+          include: {
+            _count: {
+              select: { executions: true },
+            },
           },
-        },
-      })
+        }),
+      ])
+      if (!server) return apiNotFound('Server not found')
+      tools = serverTools
     }
 
     return apiSuccess(tools.map(toSafeTool))

@@ -388,7 +388,7 @@ export function ToolsPage() {
                   <SelectValue placeholder="Select an MCP Server" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none" disabled>Choose a server...</SelectItem>
+                  <SelectItem value="none" disabled>{isLoadingServers ? 'Loading servers...' : 'Choose a server...'}</SelectItem>
                   {servers.map((s) => (
                     <SelectItem key={s.id} value={s.id}>
                       {s.name}

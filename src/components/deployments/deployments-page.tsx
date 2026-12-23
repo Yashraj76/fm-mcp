@@ -25,6 +25,7 @@ import {
   Rocket,
   RotateCcw,
   Eye,
+  Loader2,
   Wrench,
   Calendar,
   MessageSquare,
@@ -63,7 +64,6 @@ interface DeploymentItem {
   rollbackFrom: string | null
   toolCount: number
   createdAt: string
-  snapshot: string
 }
 
 interface ServerItem {
@@ -84,7 +84,7 @@ export function DeploymentsPage() {
   const [showSnapshotDialog, setShowSnapshotDialog] = useState(false)
   const [snapshotConfig, setSnapshotConfig] = useState<string>('')
 
-  const { data: servers = [] } = useQuery<ServerItem[]>({
+  const { data: servers = [], isLoading: isLoadingServers, isError: isServersError, refetch: refetchServers } = useQuery<ServerItem[]>({
     queryKey: ['servers', 'summary'],
     queryFn: () => api.get<ServerItem[]>('/api/servers?summary=true'),
   })
@@ -104,7 +104,6 @@ export function DeploymentsPage() {
       }
     },
     enabled: !!currentServerId,
-    retry: 1,
   })
 
   const server = servers.find(s => s.id === currentServerId)
@@ -142,15 +141,20 @@ export function DeploymentsPage() {
     onError: (err: any) => toast.error(err.message || 'Failed to rollback deployment'),
   })
 
-  const handleViewSnapshot = (deployment: DeploymentItem) => {
-    try {
-      const config = JSON.parse(deployment.snapshot || '{}')
-      setSnapshotConfig(JSON.stringify(config, null, 2))
-    } catch {
-      setSnapshotConfig(deployment.snapshot || 'No snapshot available')
-    }
-    setShowSnapshotDialog(true)
-  }
+  // Snapshots hold a full copy of every tool, so load one only when viewed.
+  const snapshotMutation = useMutation({
+    mutationFn: (deploymentId: string) =>
+      api.get<{ snapshot: string }>(`/api/deployments/${deploymentId}?full=true`),
+    onSuccess: ({ snapshot }) => {
+      try {
+        setSnapshotConfig(JSON.stringify(JSON.parse(snapshot || '{}'), null, 2))
+      } catch {
+        setSnapshotConfig(snapshot || 'No snapshot available')
+      }
+      setShowSnapshotDialog(true)
+    },
+    onError: (err: any) => toast.error(err.message || 'Failed to load snapshot'),
+  })
 
   // No server selected
   if (!currentServerId) {
@@ -160,7 +164,18 @@ export function DeploymentsPage() {
           <h1 className="text-2xl font-bold tracking-tight">Deployment History</h1>
           <p className="text-muted-foreground text-sm mt-1">Select a server to view deployments</p>
         </div>
-        {servers.length === 0 ? (
+        {isLoadingServers ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-20 w-full" />)}
+          </div>
+        ) : isServersError ? (
+          <Card className="border-destructive/30 bg-destructive/5">
+            <CardContent className="p-6 text-center">
+              <p className="text-sm text-destructive font-medium">Failed to load servers</p>
+              <Button variant="outline" size="sm" className="mt-3" onClick={() => refetchServers()}>Retry</Button>
+            </CardContent>
+          </Card>
+        ) : servers.length === 0 ? (
           <Card className="flex flex-col items-center justify-center py-16">
             <Server className="size-12 text-muted-foreground/50 mb-4" />
             <h3 className="text-lg font-semibold mb-1">No servers available</h3>
@@ -332,11 +347,14 @@ export function DeploymentsPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleViewSnapshot(deployment)}
+                      onClick={() => snapshotMutation.mutate(deployment.id)}
+                      disabled={snapshotMutation.isPending}
                       title="View config snapshot"
                       aria-label="View config snapshot"
                     >
-                      <Eye className="size-3.5" />
+                      {snapshotMutation.isPending && snapshotMutation.variables === deployment.id
+                        ? <Loader2 className="size-3.5 animate-spin" />
+                        : <Eye className="size-3.5" />}
                     </Button>
                     {canRollbackTo(deployment) && (
                       <AlertDialog>

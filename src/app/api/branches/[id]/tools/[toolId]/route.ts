@@ -17,19 +17,13 @@ export const GET = withAuth(async (_, { params, userId }) => {
     const branchId = params.id;
     const toolId = params.toolId;
 
-    const tool = await prisma.tool.findFirst({
-      where: {
-        id: toolId,
-        server: { userId }
-      }
-    });
+    const [tool, branchTool] = await Promise.all([
+      prisma.tool.findFirst({ where: { id: toolId, server: { userId } } }),
+      prisma.branchTool.findUnique({ where: { branchId_toolId: { branchId, toolId } } }),
+    ]);
     if (!tool) {
       return apiNotFound('Tool not found');
     }
-
-    const branchTool = await prisma.branchTool.findUnique({
-      where: { branchId_toolId: { branchId, toolId } },
-    });
 
     const override = branchTool ? safeParseJSON<Record<string, any>>(branchTool.overrideData, {}) : {};
     const merged = {

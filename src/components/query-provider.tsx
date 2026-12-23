@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import { shouldRetryQuery } from '@/lib/utils/api-client'
 
 interface QueryProviderProps {
   children: React.ReactNode
@@ -20,7 +21,7 @@ export function QueryProvider({ children, userId }: QueryProviderProps) {
         defaultOptions: {
           queries: {
             staleTime: 30 * 1000,
-            retry: 1,
+            retry: shouldRetryQuery,
             refetchOnWindowFocus: false,
           },
         },

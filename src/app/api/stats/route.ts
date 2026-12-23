@@ -6,30 +6,40 @@ import { logger } from '@/lib/logger'
 // GET /api/stats - Get dashboard statistics
 export const GET = withAuth(async (req, { params, userId }) => {
     try {
-    const [connections, servers, tools, deployments] = await Promise.all([
-      db.fMConnection.count({ where: { userId } }),
-      db.mcpServer.count({ where: { userId } }),
+    // One parallel wave of grouped queries. Each extra query or sequential
+    // wave costs several database round trips, so derive totals from groups.
+    const [connectionGroups, serverGroups, tools, deployments, executionGroups] = await Promise.all([
+      db.fMConnection.groupBy({ by: ['status'], where: { userId }, _count: { _all: true } }),
+      db.mcpServer.groupBy({ by: ['status'], where: { userId }, _count: { _all: true } }),
       db.tool.count({ where: { server: { userId }, deletedAt: null } }),
       db.deployment.count({ where: { server: { userId } } }),
+      db.toolExecution.groupBy({
+        by: ['status'],
+        where: { tool: { server: { userId } } },
+        _count: { _all: true, duration: true },
+        _sum: { duration: true },
+      }),
     ])
 
-    const connectedConnections = await db.fMConnection.count({
-      where: { userId, status: 'connected' },
-    })
+    const countOf = (
+      groups: { status: string; _count: { _all: number } }[],
+      ...statuses: string[]
+    ) => groups
+      .filter((g) => statuses.length === 0 || statuses.includes(g.status))
+      .reduce((sum, g) => sum + g._count._all, 0)
 
-    const activeServers = await db.mcpServer.count({
-      where: { userId, status: { in: ['staging', 'deployed'] } },
-    })
+    const connections = countOf(connectionGroups)
+    const connectedConnections = countOf(connectionGroups, 'connected')
+    const servers = countOf(serverGroups)
+    const activeServers = countOf(serverGroups, 'staging', 'deployed')
+    const totalExecutions = countOf(executionGroups)
+    const passedExecutions = countOf(executionGroups, 'success')
+    const failedExecutions = countOf(executionGroups, 'error')
 
-    const [totalExecutions, passedExecutions, failedExecutions, avgDurationResult] = await Promise.all([
-      db.toolExecution.count({ where: { tool: { server: { userId } } } }),
-      db.toolExecution.count({ where: { status: 'success', tool: { server: { userId } } } }),
-      db.toolExecution.count({ where: { status: 'error', tool: { server: { userId } } } }),
-      db.toolExecution.aggregate({
-        _avg: { duration: true },
-        where: { tool: { server: { userId } } }
-      })
-    ])
+    // Average over rows that recorded a duration, same as SQL AVG().
+    const timedExecutions = executionGroups.reduce((sum, g) => sum + g._count.duration, 0)
+    const totalDuration = executionGroups.reduce((sum, g) => sum + (g._sum.duration ?? 0), 0)
+    const avgDuration = timedExecutions > 0 ? Math.round(totalDuration / timedExecutions) : 0
 
     return apiSuccess({
       totalConnections: connections,
@@ -42,7 +52,7 @@ export const GET = withAuth(async (req, { params, userId }) => {
         total: totalExecutions,
         passed: passedExecutions,
         failed: failedExecutions,
-        avgDuration: Math.round(avgDurationResult._avg.duration || 0)
+        avgDuration
       }
     })
   } catch (error) {

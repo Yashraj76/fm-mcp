@@ -78,12 +78,14 @@ export async function mcpGateway(
     deps.touchApiKeyLastUsed(serverId)
   }
 
-  // ── 3. Server lookup ─────────────────────────────────────────────────────────
-  const server = await deps.findServer(serverId)
+  // ── 3. Server + branch lookup (independent, so in parallel) ──────────────────
+  const [server, branch] = await Promise.all([
+    deps.findServer(serverId),
+    deps.resolveServerBranch(serverId, preferredBranchId),
+  ])
   if (!server) return { ok: false, status: 404, message: 'Server not found' }
 
-  // ── 4. Branch + tools ────────────────────────────────────────────────────────
-  const branch = await deps.resolveServerBranch(serverId, preferredBranchId)
+  // ── 4. Tools ─────────────────────────────────────────────────────────────────
   let tools: any[] = []
   if (branch) {
     tools = await deps.getEffectiveTools(branch.id)
