@@ -40,7 +40,7 @@ export function FieldMappingBuilder({ mappings, fields, onChange }: FieldMapping
           <span className="ml-1 normal-case font-normal">(inputParam → FM Field)</span>
         </label>
         {noLayout && (
-          <span className="text-xs text-amber-500">Select a layout first</span>
+          <span className="text-xs text-warning">Select a layout first</span>
         )}
       </div>
 

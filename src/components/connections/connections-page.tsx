@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHeader } from '@/components/page-header'
 import { useQuery, useInfiniteQuery, InfiniteData, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAppStore } from '@/lib/store'
 import { Card, CardContent } from '@/components/ui/card'
@@ -187,7 +188,7 @@ export function ConnectionsPage() {
 
   if (isLoading) {
     return (
-      <div className="p-4 md:p-6 space-y-6">
+      <div className="space-y-6">
         <div className="flex items-center justify-between">
           <Skeleton className="h-6 w-48" />
           <Skeleton className="h-9 w-40" />
@@ -204,14 +205,15 @@ export function ConnectionsPage() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-8">
+    <div className="space-y-8">
+      <PageHeader title="Connections" description="FileMaker servers and the database files your tools use" />
 
       {/* ==== FM SERVERS SECTION ==== */}
       <section>
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-base font-semibold flex items-center gap-2">
-              <ServerIcon className="w-4 h-4 text-blue-400" />
+              <ServerIcon className="w-4 h-4 text-info" />
               FileMaker Servers
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -255,7 +257,7 @@ export function ConnectionsPage() {
               size="sm"
               variant="ghost"
               onClick={() => { setEditServer(null); setShowServerDialog(true) }}
-              className="text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 text-xs h-7"
+              className="text-info hover:text-info/80 text-xs h-7"
             >
               <Plus className="w-3.5 h-3.5 mr-1" /> Add your first server
             </Button>
@@ -269,8 +271,8 @@ export function ConnectionsPage() {
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-blue-500/15 flex items-center justify-center shrink-0">
-                          <Server className="w-4 h-4 text-blue-500 dark:text-blue-400" />
+                        <div className="w-8 h-8 rounded-lg bg-info/15 flex items-center justify-center shrink-0">
+                          <Server className="w-4 h-4 text-info" />
                         </div>
                         <div className="min-w-0">
                           <h3 className="text-sm font-medium truncate">{server.name}</h3>
@@ -308,13 +310,13 @@ export function ConnectionsPage() {
                       </Badge>
                       <button
                         onClick={() => setDbPickerServer(server)}
-                        className="text-[11px] text-blue-400 hover:text-blue-300 flex items-center gap-0.5"
+                        className="text-[11px] text-info hover:text-info/80 flex items-center gap-0.5"
                       >
                         Pick Database <ChevronRight className="w-3 h-3" />
                       </button>
                     </div>
                     {server.lastError && (
-                      <p className="text-[10px] text-red-400/80 mt-1.5 truncate">{server.lastError}</p>
+                      <p className="text-[10px] text-destructive mt-1.5 truncate">{server.lastError}</p>
                     )}
                   </CardContent>
                 </Card>
@@ -329,7 +331,7 @@ export function ConnectionsPage() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-base font-semibold flex items-center gap-2">
-              <Database className="w-4 h-4 text-purple-400" />
+              <Database className="w-4 h-4 text-highlight" />
               File Connections
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -424,10 +426,10 @@ export function ConnectionsPage() {
                             {config.label}
                           </Badge>
                           {conn.lastError && (
-                            <p className="text-[11px] text-red-400 truncate">{conn.lastError}</p>
+                            <p className="text-[11px] text-destructive truncate">{conn.lastError}</p>
                           )}
                           {conn.hasBrowsedSchema && (conn.schemaLayoutCount > 0 || conn.schemaTableCount > 0) ? (
-                            <p className="text-[11px] text-emerald-400 flex items-center gap-1">
+                            <p className="text-[11px] text-success flex items-center gap-1">
                               <CheckCircle2 className="size-3 shrink-0" />
                               {[
                                 conn.schemaLayoutCount > 0 && `${conn.schemaLayoutCount} layout${conn.schemaLayoutCount !== 1 ? 's' : ''}`,
@@ -435,14 +437,14 @@ export function ConnectionsPage() {
                               ].filter(Boolean).join(', ')} selected
                             </p>
                           ) : conn.hasBrowsedSchema ? (
-                            <p className="text-[11px] text-amber-400">Schema browsed — no selection saved yet</p>
+                            <p className="text-[11px] text-warning">Schema browsed — no selection saved yet</p>
                           ) : (
                             <p className="text-[11px] text-muted-foreground/50">No schema loaded — click Browse Schema</p>
                           )}
                         </div>
                         <button
                           onClick={() => setSchemaBrowserId(conn.id)}
-                          className="text-[11px] text-blue-400 hover:text-blue-300 flex items-center gap-0.5 shrink-0"
+                          className="text-[11px] text-info hover:text-info/80 flex items-center gap-0.5 shrink-0"
                         >
                           Browse Schema <ChevronRight className="w-3 h-3" />
                         </button>
@@ -524,7 +526,7 @@ export function ConnectionsPage() {
             <AlertDialogCancel autoFocus>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => deleteConnectionId && deleteConnectionMutation.mutate(deleteConnectionId)}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              variant="destructive"
             >Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -543,7 +545,7 @@ export function ConnectionsPage() {
             <AlertDialogCancel autoFocus>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => deleteServerId && deleteServerMutation.mutate(deleteServerId)}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              variant="destructive"
             >Remove</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

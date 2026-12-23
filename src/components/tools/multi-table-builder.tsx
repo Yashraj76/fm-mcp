@@ -82,22 +82,22 @@ const STRATEGY_DESCRIPTIONS = {
   sequential: {
     label: 'Sequential Multi-Table',
     desc: 'Step 0 queries Table A; extracts a key; Step 1 uses that key to query Table B via FM Data API.',
-    color: 'text-blue-400 bg-blue-500/10 border-blue-500/30',
+    color: 'text-info bg-info/10 border-info/30',
   },
   'odata-expand': {
     label: 'OData $expand',
     desc: 'Single OData call that fetches a parent record and expands related child records in one response.',
-    color: 'text-violet-400 bg-violet-500/10 border-violet-500/30',
+    color: 'text-highlight bg-highlight/10 border-highlight/30',
   },
   'odata-filter': {
     label: 'OData $filter',
     desc: 'Single OData call with complex multi-field filter conditions (AND/OR) across a navigation property.',
-    color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
+    color: 'text-success bg-success/10 border-success/30',
   },
   'odata-batch': {
     label: 'OData $batch',
     desc: 'Atomic multi-write operation: create/update records in multiple tables in a single transaction.',
-    color: 'text-amber-400 bg-amber-500/10 border-amber-500/30',
+    color: 'text-warning bg-warning/10 border-warning/30',
   },
 }
 
@@ -251,7 +251,7 @@ function StepEditor({
       <div
         className={cn(
           'flex items-center gap-2 px-3 py-2 cursor-pointer select-none',
-          isOdata ? 'bg-violet-500/10' : 'bg-blue-500/10',
+          isOdata ? 'bg-highlight/10' : 'bg-info/10',
         )}
         onClick={() => setExpanded(e => !e)}
       >
@@ -260,7 +260,7 @@ function StepEditor({
             variant="outline"
             className={cn(
               'text-xs font-mono shrink-0',
-              isOdata ? 'border-violet-500/40 text-violet-400' : 'border-blue-500/40 text-blue-400',
+              isOdata ? 'border-highlight/40 text-highlight' : 'border-info/40 text-info',
             )}
           >
             Step {index}
@@ -268,9 +268,9 @@ function StepEditor({
         )}
 
         {isOdata ? (
-          <Globe className="size-3 text-violet-400 shrink-0" />
+          <Globe className="size-3 text-highlight shrink-0" />
         ) : (
-          <Database className="size-3 text-blue-400 shrink-0" />
+          <Database className="size-3 text-info shrink-0" />
         )}
 
         <span className="text-xs font-medium flex-1 truncate">
@@ -444,8 +444,8 @@ function StepEditor({
           {/* recordId hint — update/delete/get address one record by id,
               which is a reserved input param, never a mapped FM field */}
           {!isOdata && RECORD_ID_OPERATIONS.includes(step.operation) && (
-            <p className="text-[11px] text-amber-500/90 flex items-center gap-1">
-              <span className="font-mono bg-amber-500/10 px-1 rounded">recordId</span>
+            <p className="text-[11px] text-warning flex items-center gap-1">
+              <span className="font-mono bg-warning/10 px-1 rounded">recordId</span>
               is required — it's added to this tool's inputs automatically, not mapped below.
             </p>
           )}
@@ -499,7 +499,7 @@ function StepEditor({
           {index < totalSteps - 1 && !isOdata && (
             <div className="grid grid-cols-2 gap-3 pt-1 border-t border-dashed">
               <div className="space-y-1">
-                <Label className="text-xs text-amber-400">Extract Field (from result)</Label>
+                <Label className="text-xs text-warning">Extract Field (from result)</Label>
                 {layoutFields.length > 0 ? (
                   <FieldSelector
                     fields={layoutFields}
@@ -517,7 +517,7 @@ function StepEditor({
                 )}
               </div>
               <div className="space-y-1">
-                <Label className="text-xs text-amber-400">Inject As (into next step)</Label>
+                <Label className="text-xs text-warning">Inject As (into next step)</Label>
                 <Input
                   className="h-8 text-xs font-mono"
                   placeholder="e.g. customerId"
@@ -641,7 +641,7 @@ export function MultiTableBuilder({
           <Button
             variant="outline"
             size="sm"
-            className="gap-1.5 text-xs flex-1 border-blue-500/30 text-blue-400 hover:bg-blue-500/10"
+            className="gap-1.5 text-xs flex-1 border-info/30 text-info hover:bg-info/10"
             onClick={() => addStep('data-api')}
           >
             <Database className="size-3" />
@@ -657,7 +657,7 @@ export function MultiTableBuilder({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="gap-1.5 text-xs w-full border-violet-500/30 text-violet-400 hover:bg-violet-500/10"
+                  className="gap-1.5 text-xs w-full border-highlight/30 text-highlight hover:bg-highlight/10"
                   disabled
                 >
                   <Globe className="size-3" />

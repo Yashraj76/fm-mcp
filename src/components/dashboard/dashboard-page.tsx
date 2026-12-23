@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHeader } from '@/components/page-header'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/utils/api-client'
 import { useAppStore } from '@/lib/store'
@@ -84,15 +85,15 @@ const activityIcons = {
 }
 
 const activityColors = {
-  success: 'text-emerald-500',
-  warning: 'text-amber-500',
-  error: 'text-red-500',
+  success: 'text-success',
+  warning: 'text-warning',
+  error: 'text-destructive',
 }
 
 const statusConfig = {
-  connected: { icon: Wifi, color: 'text-emerald-500', badge: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/25' },
+  connected: { icon: Wifi, color: 'text-success', badge: 'bg-success/15 text-success border-success/25' },
   disconnected: { icon: WifiOff, color: 'text-muted-foreground', badge: 'bg-muted text-muted-foreground border-border' },
-  error: { icon: AlertCircle, color: 'text-red-500', badge: 'bg-red-500/15 text-red-500 border-red-500/25' },
+  error: { icon: AlertCircle, color: 'text-destructive', badge: 'bg-destructive/15 text-destructive border-destructive/25' },
 }
 
 export function DashboardPage() {
@@ -132,33 +133,34 @@ export function DashboardPage() {
       value: stats?.totalConnections ?? 0,
       subtitle: `${stats?.connectedConnections ?? 0} active`,
       icon: Database,
-      iconBg: 'bg-emerald-500/10 text-emerald-500',
+      iconBg: 'bg-success/10 text-success',
     },
     {
       title: 'Active Servers',
       value: stats?.activeServers ?? 0,
       subtitle: `of ${stats?.totalServers ?? 0} total`,
       icon: Server,
-      iconBg: 'bg-sky-500/10 text-sky-500',
+      iconBg: 'bg-info/10 text-info',
     },
     {
       title: 'Total Tools',
       value: stats?.totalTools ?? 0,
       subtitle: 'MCP tool definitions',
       icon: Wrench,
-      iconBg: 'bg-amber-500/10 text-amber-500',
+      iconBg: 'bg-warning/10 text-warning',
     },
     {
       title: 'Deployments',
       value: stats?.totalDeployments ?? 0,
       subtitle: 'Total deployments',
       icon: Rocket,
-      iconBg: 'bg-purple-500/10 text-purple-500',
+      iconBg: 'bg-highlight/10 text-highlight',
     },
   ]
 
   return (
     <div className="space-y-6">
+      <PageHeader title="Dashboard" description="Your connections, servers and tool activity at a glance" />
       {statsError && (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
           <p className="text-sm text-destructive">Could not load dashboard statistics. The numbers below may be missing.</p>
@@ -230,12 +232,12 @@ export function DashboardPage() {
                 <div className="space-y-3 mt-2">
                   <div>
                     <div className="flex items-center justify-between text-sm mb-1">
-                      <span className="flex items-center gap-1.5"><div className="size-2 rounded-full bg-emerald-500" /> Passed</span>
+                      <span className="flex items-center gap-1.5"><div className="size-2 rounded-full bg-success" /> Passed</span>
                       <span className="font-medium">{stats?.apiStats?.passed ?? 0}</span>
                     </div>
                     <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
                       <div 
-                        className="h-full bg-emerald-500 rounded-full" 
+                        className="h-full bg-success rounded-full" 
                         style={{ width: `${stats?.apiStats?.total ? ((stats.apiStats.passed / stats.apiStats.total) * 100) : 0}%` }}
                       />
                     </div>
@@ -243,12 +245,12 @@ export function DashboardPage() {
                   
                   <div>
                     <div className="flex items-center justify-between text-sm mb-1">
-                      <span className="flex items-center gap-1.5"><div className="size-2 rounded-full bg-red-500" /> Failed</span>
+                      <span className="flex items-center gap-1.5"><div className="size-2 rounded-full bg-destructive" /> Failed</span>
                       <span className="font-medium">{stats?.apiStats?.failed ?? 0}</span>
                     </div>
                     <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
                       <div 
-                        className="h-full bg-red-500 rounded-full" 
+                        className="h-full bg-destructive rounded-full" 
                         style={{ width: `${stats?.apiStats?.total ? ((stats.apiStats.failed / stats.apiStats.total) * 100) : 0}%` }}
                       />
                     </div>

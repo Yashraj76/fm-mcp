@@ -19,10 +19,10 @@ interface RelationshipDetectorProps {
 }
 
 const CONFIDENCE_STYLES: Record<string, string> = {
-  certain: 'text-green-400 border-green-500/30 bg-green-500/10',
-  high: 'text-blue-400 border-blue-500/30 bg-blue-500/10',
-  medium: 'text-yellow-400 border-yellow-500/30 bg-yellow-500/10',
-  low: 'text-orange-400 border-orange-500/30 bg-orange-500/10',
+  certain: 'text-success border-success/30 bg-success/10',
+  high: 'text-info border-info/30 bg-info/10',
+  medium: 'text-warning border-warning/30 bg-warning/10',
+  low: 'text-warning border-warning/30 bg-warning/10',
 }
 
 export function RelationshipDetector({
@@ -56,7 +56,7 @@ export function RelationshipDetector({
 
   if (!rel) {
     return (
-      <div className="flex items-start gap-2 px-3 py-2 rounded-md bg-amber-500/10 border border-amber-500/20 text-xs text-amber-400">
+      <div className="flex items-start gap-2 px-3 py-2 rounded-md bg-warning/10 border border-warning/20 text-xs text-warning">
         <span className="mt-0.5">⚠️</span>
         <span>
           No saved relationship found between <strong>{fromLayout}</strong> and{' '}

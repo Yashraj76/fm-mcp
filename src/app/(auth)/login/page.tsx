@@ -61,7 +61,7 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <div role="alert" aria-live="assertive" className="p-3 rounded-md text-sm bg-red-500/10 text-red-400 border border-red-500/20">
+          <div role="alert" aria-live="assertive" className="p-3 rounded-md text-sm bg-destructive/10 text-destructive border border-destructive/20">
             {error}
           </div>
         )}

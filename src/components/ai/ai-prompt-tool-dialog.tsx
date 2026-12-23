@@ -221,16 +221,16 @@ export function AiPromptToolDialog({
       }}
     >
       <DialogContent
-        className="sm:max-w-[680px] shadow-2xl p-0 flex flex-col"
-        style={{ maxHeight: '85vh', height: step === 'preview' ? '85vh' : 'auto' }}
+        size="lg"
+        className={`flex flex-col overflow-hidden p-0 ${step === 'preview' ? 'h-[85dvh]' : ''}`}
       >
         {/* Header */}
         <DialogHeader className="p-6 pb-4 border-b shrink-0">
-          <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="size-5 text-violet-400" />
+          <DialogTitle>
+            <Sparkles className="text-highlight" />
             AI Tool Generator
           </DialogTitle>
-          <DialogDescription className="text-neutral-400">
+          <DialogDescription>
             {step === 'input' && 'Describe what you need and choose a generation mode.'}
             {step === 'generating' && 'Analyzing schema and generating tools…'}
             {step === 'preview' && 'Select the tools you want to add to your server.'}
@@ -259,12 +259,12 @@ export function AiPromptToolDialog({
                         onClick={() => setMode(opt.id)}
                         className={`relative flex flex-col items-start gap-1.5 p-4 rounded-xl border text-left transition-all duration-200 ${
                           isActive
-                            ? 'bg-violet-500/10 border-violet-500/40 shadow-sm shadow-violet-500/10'
+                            ? 'bg-highlight/10 border-highlight/40 shadow-sm shadow-highlight/10'
                             : 'bg-muted/50 border hover:bg-muted hover:border-foreground/20'
                         }`}
                       >
-                        <div className={`p-1.5 rounded-lg ${isActive ? 'bg-violet-500/20' : 'bg-muted'}`}>
-                          <Icon className={`size-4 ${isActive ? 'text-violet-400' : 'text-muted-foreground'}`} />
+                        <div className={`p-1.5 rounded-lg ${isActive ? 'bg-highlight/20' : 'bg-muted'}`}>
+                          <Icon className={`size-4 ${isActive ? 'text-highlight' : 'text-muted-foreground'}`} />
                         </div>
                         <div>
                           <p className={`text-sm font-semibold ${isActive ? 'text-foreground' : 'text-muted-foreground'}`}>
@@ -276,7 +276,7 @@ export function AiPromptToolDialog({
                         </div>
                         {isActive && (
                           <div className="absolute top-3 right-3">
-                            <div className="size-2 rounded-full bg-violet-400 shadow-[0_0_6px_2px_rgba(167,139,250,0.4)]" />
+                            <div className="size-2 rounded-full bg-highlight" />
                           </div>
                         )}
                       </button>
@@ -302,11 +302,11 @@ export function AiPromptToolDialog({
                         onClick={() => setSelectedConnectionId(conn.id)}
                         className={`w-full text-left flex items-start gap-3 p-3 rounded-lg border transition-all ${
                           selectedConnectionId === conn.id
-                            ? 'bg-violet-500/10 border-violet-500/40'
+                            ? 'bg-highlight/10 border-highlight/40'
                             : 'bg-muted/30 border hover:bg-muted/60'
                         }`}
                       >
-                        <Database className={`size-4 mt-0.5 shrink-0 ${selectedConnectionId === conn.id ? 'text-violet-400' : 'text-muted-foreground'}`} />
+                        <Database className={`size-4 mt-0.5 shrink-0 ${selectedConnectionId === conn.id ? 'text-highlight' : 'text-muted-foreground'}`} />
                         <div className="min-w-0">
                           <div className={`text-sm font-medium ${selectedConnectionId === conn.id ? 'text-foreground' : 'text-muted-foreground'}`}>
                             {conn.name}
@@ -339,13 +339,13 @@ export function AiPromptToolDialog({
                       ? 'e.g. Search for a customer by their email address or name'
                       : 'e.g. I need to look up a customer, check their open invoices, and mark an invoice as paid'
                   }
-                  className="min-h-[120px] bg-muted/50 border focus:border-violet-500/40 focus:ring-violet-500/20 resize-none text-sm leading-relaxed"
+                  className="min-h-[120px] bg-muted/50 border focus:border-highlight/40 focus:ring-highlight/20 resize-none text-sm leading-relaxed"
                 />
-                <p className="text-[11px] text-neutral-600">
+                <p className="text-[11px] text-muted-foreground">
                   {mode === 'single'
                     ? 'Be specific — mention the layout, action, or data you need.'
                     : 'Describe the end-to-end flow. AI will generate all tools needed.'}
-                  {' '}<span className="text-neutral-500">⌘↵ to generate</span>
+                  {' '}<span className="text-muted-foreground">⌘↵ to generate</span>
                 </p>
               </div>
             </div>
@@ -356,8 +356,8 @@ export function AiPromptToolDialog({
             <div className="p-8 space-y-6">
               <div className="flex flex-col items-center justify-center py-8 text-center space-y-4">
                 <div className="relative">
-                  <div className="absolute inset-0 bg-violet-500/20 blur-xl rounded-full" />
-                  <Loader2 className="size-12 animate-spin text-violet-400 relative z-10" />
+                  <div className="absolute inset-0 bg-highlight/20 blur-xl rounded-full" />
+                  <Loader2 className="size-12 animate-spin text-highlight relative z-10" />
                 </div>
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-foreground">
@@ -390,7 +390,6 @@ export function AiPromptToolDialog({
                     id="select-all-prompt"
                     checked={selectedIndices.size === tools.length && tools.length > 0}
                     onCheckedChange={toggleAll}
-                    className="border-white/20 data-[state=checked]:bg-violet-500 data-[state=checked]:border-violet-500"
                   />
                   <label htmlFor="select-all-prompt" className="text-sm font-medium text-muted-foreground cursor-pointer">
                     Select All ({selectedIndices.size} of {tools.length})
@@ -399,8 +398,8 @@ export function AiPromptToolDialog({
                 <div className="flex items-center gap-2">
                   <Badge variant="outline" className={`text-[10px] font-bold uppercase ${
                     mode === 'single'
-                      ? 'bg-violet-500/10 text-violet-400 border-violet-500/20'
-                      : 'bg-blue-500/10 text-blue-400 border-blue-500/20'
+                      ? 'bg-highlight/10 text-highlight border-highlight/20'
+                      : 'bg-info/10 text-info border-info/20'
                   }`}>
                     {mode === 'single' ? 'Single Tool' : 'Workflow'}
                   </Badge>
@@ -412,7 +411,7 @@ export function AiPromptToolDialog({
               <div className="flex-1 overflow-y-auto p-6">
                 {/* Prompt recap */}
                 <div className="mb-4 p-3 rounded-lg bg-muted/30 border flex items-start gap-2.5">
-                  <Sparkles className="size-3.5 text-violet-400 shrink-0 mt-0.5" />
+                  <Sparkles className="size-3.5 text-highlight shrink-0 mt-0.5" />
                   <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 italic">"{prompt}"</p>
                 </div>
 
@@ -424,7 +423,7 @@ export function AiPromptToolDialog({
                         key={idx}
                         className={`flex items-start gap-4 p-4 rounded-xl border transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-violet-500/10 border-violet-500/30 shadow-sm shadow-violet-500/5'
+                            ? 'bg-highlight/10 border-highlight/30 shadow-sm shadow-highlight/5'
                             : 'bg-muted/30 border hover:bg-muted/60'
                         }`}
                         onClick={() => toggleSelection(idx)}
@@ -432,19 +431,19 @@ export function AiPromptToolDialog({
                         <Checkbox
                           checked={isSelected}
                           onCheckedChange={() => toggleSelection(idx)}
-                          className="mt-1 border-white/20 data-[state=checked]:bg-violet-500 data-[state=checked]:border-violet-500"
+                          className="mt-1"
                         />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
                             {/* Step number for flow mode */}
                             {mode === 'flow' && (
                               <span className={`text-[10px] font-bold tabular-nums px-1.5 py-0.5 rounded-md ${
-                                isSelected ? 'bg-violet-500/20 text-violet-300' : 'bg-muted text-muted-foreground'
+                                isSelected ? 'bg-highlight/20 text-highlight' : 'bg-muted text-muted-foreground'
                               }`}>
                                 {idx + 1}
                               </span>
                             )}
-                            <Wrench className={`size-3.5 ${isSelected ? 'text-violet-400' : 'text-muted-foreground'}`} />
+                            <Wrench className={`size-3.5 ${isSelected ? 'text-highlight' : 'text-muted-foreground'}`} />
                             <h4 className={`text-sm font-semibold tracking-wide ${isSelected ? 'text-foreground' : 'text-muted-foreground'}`}>
                               {tool.name}
                             </h4>
@@ -469,7 +468,7 @@ export function AiPromptToolDialog({
 
                   {/* Flow connector hint */}
                   {mode === 'flow' && tools.length > 1 && (
-                    <div className="flex items-center gap-2 px-4 py-2 text-[11px] text-neutral-600">
+                    <div className="flex items-center gap-2 px-4 py-2 text-[11px] text-muted-foreground">
                       <ChevronRight className="size-3" />
                       These tools work together as a complete workflow
                     </div>
@@ -492,7 +491,7 @@ export function AiPromptToolDialog({
                 Cancel
               </Button>
               <Button
-                className="bg-violet-600 hover:bg-violet-500 text-white min-w-[140px] gap-2"
+                className="min-w-[140px] gap-2"
                 disabled={!prompt.trim() || generateMutation.isPending || (availableConnections.length > 0 && !selectedConnectionId)}
                 onClick={handleGenerate}
               >
@@ -524,7 +523,7 @@ export function AiPromptToolDialog({
                 ← Back
               </Button>
               <Button
-                className="bg-violet-600 hover:bg-violet-500 text-white min-w-[140px]"
+                className="min-w-[140px]"
                 disabled={selectedIndices.size === 0}
                 onClick={handleSave}
               >

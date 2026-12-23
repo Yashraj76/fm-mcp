@@ -43,8 +43,8 @@ interface Relationship {
 }
 
 const CONFIDENCE_COLORS: Record<string, string> = {
-  high: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-  medium: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
+  high: 'bg-success/20 text-success border-success/30',
+  medium: 'bg-warning/20 text-warning border-warning/30',
   low: 'bg-muted text-muted-foreground border-border',
 }
 
@@ -304,19 +304,20 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
         // Unsaved selections live in memory — don't let a stray click on the
         // overlay dismiss the whole workspace. Escape and ✕ still close.
         onInteractOutside={(e) => e.preventDefault()}
-        className="max-w-[95vw] sm:max-w-[95vw] h-[95vh] p-0 gap-0 flex flex-col rounded-2xl"
+        size="full"
+        className="flex h-[95dvh] max-h-[95dvh] flex-col gap-0 overflow-hidden p-0"
       >
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b shrink-0">
           <div>
-            <DialogTitle className="text-base font-semibold flex items-center gap-2">
-              <Layout className="w-4 h-4 text-blue-400" />
+            <DialogTitle>
+              <Layout />
               Schema Browser
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-              <span className="text-blue-400">Layouts</span> come from the FileMaker Data API.{' '}
-              <span className="text-purple-400">OData Tables</span> come from the OData 4.0 endpoint and are optional.
+              <span className="text-info">Layouts</span> come from the FileMaker Data API.{' '}
+              <span className="text-highlight">OData Tables</span> come from the OData 4.0 endpoint and are optional.
             </DialogDescription>
           </div>
           <div className="flex items-center gap-2">
@@ -335,7 +336,7 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
               variant="ghost"
               onClick={fetchAISuggestions}
               disabled={isWorking || !result || selectedLayouts.size === 0}
-              className="text-purple-400 hover:text-purple-300 hover:bg-purple-500/10 h-8"
+              className="text-highlight hover:text-highlight/80 hover:bg-highlight/10 h-8"
             >
               {phase === 'suggesting'
                 ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
@@ -347,7 +348,7 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
               onClick={handleSave}
               disabled={saving || isWorking || !result || (selectedLayouts.size === 0 && selectedTables.size === 0)}
               title={selectedLayouts.size === 0 && selectedTables.size === 0 ? 'Select at least one layout or OData table before saving' : undefined}
-              className="bg-blue-600 hover:bg-blue-700 h-8"
+              className="h-8"
             >
               {saving
                 ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
@@ -363,7 +364,7 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
         {/* Loading State */}
         {phase === 'fetching' && (
           <div className="flex-1 flex flex-col items-center justify-center py-16 gap-3">
-            <Loader2 className="w-8 h-8 text-blue-400 animate-spin" />
+            <Loader2 className="w-8 h-8 text-info animate-spin" />
             <p className="text-muted-foreground text-sm">
               Fetching schema from FileMaker…
             </p>
@@ -373,8 +374,8 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
         {/* Error State */}
         {phase === 'error' && (
           <div className="flex-1 flex flex-col items-center justify-center py-12 gap-4">
-            <XCircle className="w-8 h-8 text-red-400" />
-            <p className="text-red-300 text-sm">{error}</p>
+            <XCircle className="w-8 h-8 text-destructive" />
+            <p className="text-destructive text-sm">{error}</p>
             <Button size="sm" onClick={fetchSchema} variant="outline">
               <RefreshCw className="w-4 h-4 mr-2" /> Retry
             </Button>
@@ -390,12 +391,12 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
               <div className="px-4 py-3 border-b shrink-0">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                    <Layout className="w-4 h-4 text-blue-400" /> Layouts
-                    <span className="text-[9px] text-blue-400/60 font-normal normal-case tracking-normal">Data API</span>
+                    <Layout className="w-4 h-4 text-info" /> Layouts
+                    <span className="text-[9px] text-info/60 font-normal normal-case tracking-normal">Data API</span>
                     <Badge className="ml-1 bg-muted text-muted-foreground border-none text-xs">{selectedLayouts.size}/{result.layouts.length}</Badge>
                   </span>
                   <div className="flex gap-1.5">
-                    <button onClick={() => { setSelectedLayouts(new Set(result.layouts)); result.layouts.forEach(fetchLayoutFields) }} className="text-xs text-blue-400 hover:text-blue-300">All</button>
+                    <button onClick={() => { setSelectedLayouts(new Set(result.layouts)); result.layouts.forEach(fetchLayoutFields) }} className="text-xs text-info hover:text-info/80">All</button>
                     <span className="text-muted-foreground/30">·</span>
                     <button onClick={() => setSelectedLayouts(new Set())} className="text-xs text-muted-foreground hover:text-foreground">None</button>
                   </div>
@@ -411,9 +412,9 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
                 </div>
               </div>
               {result.duplicateLayoutNames && result.duplicateLayoutNames.length > 0 && (
-                <div className="px-3 py-2 border-b bg-amber-500/10 flex items-start gap-2 shrink-0">
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
-                  <p className="text-[10px] text-amber-300/90 leading-relaxed">
+                <div className="px-3 py-2 border-b bg-warning/10 flex items-start gap-2 shrink-0">
+                  <AlertTriangle className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5" />
+                  <p className="text-[10px] text-warning leading-relaxed">
                     {result.duplicateLayoutNames.length} layout name{result.duplicateLayoutNames.length > 1 ? 's' : ''} appear{result.duplicateLayoutNames.length > 1 ? '' : 's'} more than once in this file
                     (<span className="font-mono">{result.duplicateLayoutNames.join(', ')}</span>). FileMaker&rsquo;s Data API can only address layouts by name, so duplicates have been merged here and tools built against them may hit whichever copy FileMaker resolves. Rename duplicate layouts in FileMaker for reliable behavior.
                   </p>
@@ -440,11 +441,11 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
                   const isLoadingFields = loadingLayoutFields.has(layout)
                   return (
                     <div key={layout}>
-                      <div className={`flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer group transition-colors ${isSelected ? 'bg-blue-500/10' : 'hover:bg-muted'}`}>
+                      <div className={`flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer group transition-colors ${isSelected ? 'bg-info/10' : 'hover:bg-muted'}`}>
                         <Checkbox
                           checked={isSelected}
                           onCheckedChange={() => toggleLayout(layout)}
-                          className="h-4 w-4 border-white/30 data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-500"
+                          className="h-4 w-4"
                         />
                         <span
                           className="flex-1 text-sm truncate cursor-pointer"
@@ -470,16 +471,16 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
                               <div className="flex items-center justify-between px-2 py-0.5 mb-1">
                                 <p className="text-xs text-muted-foreground">{meta.fields.length} fields</p>
                                 <div className="flex gap-1.5">
-                                  <button onClick={(e) => { e.stopPropagation(); setSelectedFields(prev => ({...prev, [layout]: new Set(meta.fields)})) }} className="text-xs text-blue-400 hover:text-blue-300">All</button>
+                                  <button onClick={(e) => { e.stopPropagation(); setSelectedFields(prev => ({...prev, [layout]: new Set(meta.fields)})) }} className="text-xs text-info hover:text-info/80">All</button>
                                   <button onClick={(e) => { e.stopPropagation(); setSelectedFields(prev => ({...prev, [layout]: new Set()})) }} className="text-xs text-muted-foreground hover:text-foreground">None</button>
                                 </div>
                               </div>
                               {meta.fields.map((f: string) => (
-                                <div key={f} className={`flex items-center gap-1.5 px-2 py-0.5 rounded cursor-pointer ${selectedFields[layout]?.has(f) ? 'bg-blue-500/10' : 'hover:bg-muted'}`} onClick={() => toggleField(layout, f)}>
+                                <div key={f} className={`flex items-center gap-1.5 px-2 py-0.5 rounded cursor-pointer ${selectedFields[layout]?.has(f) ? 'bg-info/10' : 'hover:bg-muted'}`} onClick={() => toggleField(layout, f)}>
                                   <Checkbox
                                     checked={selectedFields[layout]?.has(f) || false}
                                     onCheckedChange={() => toggleField(layout, f)}
-                                    className="h-3 w-3 border-white/20 data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-500 rounded-sm"
+                                    className="h-3 w-3 rounded-sm"
                                   />
                                   <span className="text-[10px] truncate">{f}</span>
                                 </div>
@@ -488,7 +489,7 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
                                 <div className="mt-2 pt-1 border-t">
                                   <p className="text-xs text-muted-foreground px-2 py-0.5">{meta.portals.length} portals</p>
                                   {meta.portals.map((p: string) => (
-                                    <div key={p} className="flex items-center gap-1.5 px-2 py-0.5 text-xs text-purple-400/70">
+                                    <div key={p} className="flex items-center gap-1.5 px-2 py-0.5 text-xs text-highlight/70">
                                       <GitBranch className="w-3 h-3 shrink-0" />
                                       {p}
                                     </div>
@@ -510,8 +511,8 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
               <div className="px-4 py-3 border-b shrink-0">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                    <Table2 className="w-4 h-4 text-purple-400" /> OData Tables
-                    <span className="text-[9px] text-purple-400/60 font-normal normal-case tracking-normal">OData 4.0</span>
+                    <Table2 className="w-4 h-4 text-highlight" /> OData Tables
+                    <span className="text-[9px] text-highlight/60 font-normal normal-case tracking-normal">OData 4.0</span>
                     <Badge className="ml-1 bg-muted text-muted-foreground border-none text-xs">{selectedTables.size}/{result.odataTables.length}</Badge>
                   </span>
                 </div>
@@ -542,13 +543,13 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
                 {filteredTables.map((table) => (
                   <div
                     key={table}
-                    className={`flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer transition-colors ${selectedTables.has(table) ? 'bg-purple-500/10' : 'hover:bg-muted'}`}
+                    className={`flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer transition-colors ${selectedTables.has(table) ? 'bg-highlight/10' : 'hover:bg-muted'}`}
                     onClick={() => toggleTable(table)}
                   >
                     <Checkbox
                       checked={selectedTables.has(table)}
                       onCheckedChange={() => toggleTable(table)}
-                      className="h-4 w-4 border-white/30 data-[state=checked]:bg-purple-500 data-[state=checked]:border-purple-500"
+                      className="h-4 w-4"
                     />
                     <span className="flex-1 text-sm truncate">{table}</span>
                   </div>
@@ -567,7 +568,7 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
                       <Badge className="ml-1 bg-muted text-muted-foreground border-none text-xs">{selectedScripts.size}/{result.scripts.length}</Badge>
                     </span>
                     <div className="flex gap-1.5">
-                      <button onClick={() => setSelectedScripts(new Set(result.scripts))} className="text-xs text-blue-400 hover:text-blue-300">All</button>
+                      <button onClick={() => setSelectedScripts(new Set(result.scripts))} className="text-xs text-info hover:text-info/80">All</button>
                       <span className="text-muted-foreground/30">·</span>
                       <button onClick={() => setSelectedScripts(new Set())} className="text-xs text-muted-foreground hover:text-foreground">None</button>
                     </div>
@@ -589,13 +590,13 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
                   {filteredScripts.map((script) => (
                     <div
                       key={script}
-                      className={`flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer transition-colors ${selectedScripts.has(script) ? 'bg-amber-500/10' : 'hover:bg-muted'}`}
+                      className={`flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer transition-colors ${selectedScripts.has(script) ? 'bg-warning/10' : 'hover:bg-muted'}`}
                       onClick={() => toggleScript(script)}
                     >
                       <Checkbox
                         checked={selectedScripts.has(script)}
                         onCheckedChange={() => toggleScript(script)}
-                        className="h-4 w-4 border-white/30 data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500"
+                        className="h-4 w-4"
                       />
                       <span className="flex-1 text-sm truncate">{script}</span>
                     </div>
@@ -608,13 +609,13 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
                 <div className="px-4 py-3 border-b shrink-0">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                      <GitBranch className="w-4 h-4 text-purple-400" /> Relationships
-                      <Badge className="ml-1 bg-purple-500/20 text-purple-400 border-none text-xs">{relationships.length}</Badge>
+                      <GitBranch className="w-4 h-4 text-highlight" /> Relationships
+                      <Badge className="ml-1 bg-highlight/20 text-highlight border-none text-xs">{relationships.length}</Badge>
                     </span>
                     <button
                       onClick={fetchAISuggestions}
                       disabled={phase === 'suggesting' || selectedLayouts.size === 0}
-                      className="text-[10px] text-purple-400 hover:text-purple-300 flex items-center gap-1 disabled:opacity-40"
+                      className="text-[10px] text-highlight hover:text-highlight/80 flex items-center gap-1 disabled:opacity-40"
                     >
                       <GitBranch className="w-3 h-3" /> {relationships.length > 0 ? 'Re-detect' : 'Detect'}
                     </button>
@@ -636,22 +637,22 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
                 <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
                   {relationships.length === 0 && (
                     <div className="flex flex-col items-center justify-center py-8 text-center px-4">
-                      <GitBranch className="w-5 h-5 text-purple-400/40 mb-2" />
+                      <GitBranch className="w-5 h-5 text-highlight/40 mb-2" />
                       <p className="text-[11px] text-muted-foreground font-medium mb-1">No relationships detected yet</p>
                       <p className="text-[10px] text-muted-foreground/50">Select layouts then click "Detect" to find joins via field name patterns and portals</p>
                     </div>
                   )}
                                     {relationships.map((rel, i) => (
                     <div key={i} className="bg-muted/50 border rounded-md px-3 py-2 hover:bg-muted transition-colors group relative">
-                      <button onClick={() => setRelationships(prev => prev.filter((_, idx) => idx !== i))} className="absolute top-2 right-2 text-muted-foreground/30 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"><XCircle className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => setRelationships(prev => prev.filter((_, idx) => idx !== i))} className="absolute top-2 right-2 text-muted-foreground/30 hover:text-destructive/80 opacity-0 group-hover:opacity-100 transition-opacity"><XCircle className="w-3.5 h-3.5" /></button>
                       <div className="flex items-center gap-1.5 text-[11px] mb-1 pr-6">
-                        <span className="font-medium text-blue-300 truncate max-w-[35%]" title={rel.from}>{rel.from}</span>
+                        <span className="font-medium text-info truncate max-w-[35%]" title={rel.from}>{rel.from}</span>
                         <span className="text-muted-foreground/40 shrink-0">↔</span>
-                        <span className="font-medium text-purple-300 truncate max-w-[35%]" title={rel.to}>{rel.to}</span>
+                        <span className="font-medium text-highlight truncate max-w-[35%]" title={rel.to}>{rel.to}</span>
                         <Badge className={`ml-auto shrink-0 text-[9px] border ${CONFIDENCE_COLORS[rel.confidence]}`}>{rel.confidence}</Badge>
                       </div>
                       <p className="text-[10px] text-muted-foreground/70 leading-relaxed">
-                        <span className="text-emerald-400/70 font-mono">{rel.key}</span>
+                        <span className="text-success/70 font-mono">{rel.key}</span>
                         <span className="mx-1 text-muted-foreground/30">·</span>
                         {rel.reason}
                       </p>
@@ -660,7 +661,7 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
                   
                   {/* Manual Relationship Form */}
                   {showAddRelation ? (
-                    <div className="bg-muted border border-purple-500/30 rounded-md p-3 space-y-2 mt-2">
+                    <div className="bg-muted border border-highlight/30 rounded-md p-3 space-y-2 mt-2">
                       <div className="flex items-center gap-2">
                          <div className="flex-1 space-y-1">
                            <p className="text-[10px] text-muted-foreground">From Layout</p>
@@ -719,7 +720,7 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
                       </div>
                       <div className="flex gap-2 justify-end pt-1">
                          <Button size="sm" variant="ghost" className="h-6 text-[10px]" onClick={() => setShowAddRelation(false)}>Cancel</Button>
-                         <Button size="sm" className="h-6 text-[10px] bg-purple-600 hover:bg-purple-700" onClick={() => {
+                         <Button size="sm" className="h-6 text-[10px]" onClick={() => {
                             if (!newRelFrom || !newRelTo || !newRelKey || !newRelToKey) return
                             const combinedKey = newRelKey === newRelToKey ? newRelKey : `${newRelKey}=${newRelToKey}`
                             setRelationships(prev => [...prev, { from: newRelFrom, to: newRelTo, key: combinedKey, confidence: 'high', reason: 'Manually added' }])
@@ -732,7 +733,7 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
                       </div>
                     </div>
                   ) : (
-                    <Button size="sm" variant="ghost" onClick={() => setShowAddRelation(true)} className="w-full text-[10px] text-purple-400 border border-dashed border-purple-500/20 hover:bg-purple-500/10 mt-2">
+                    <Button size="sm" variant="ghost" onClick={() => setShowAddRelation(true)} className="w-full text-[10px] text-highlight border border-dashed border-highlight/20 hover:bg-highlight/10 mt-2">
                        + Manually Add Relationship
                     </Button>
                   )}
@@ -748,14 +749,14 @@ export function SchemaBrowser({ connectionId, onClose }: SchemaBrowserProps) {
             <span>
               {selectedLayouts.size} layouts · {selectedTables.size} tables · {selectedScripts.size} scripts · {relationships.length} relationships
             </span>
-            {error && <span className="text-red-400 flex items-center gap-1"><XCircle className="w-3.5 h-3.5" />{error}</span>}
+            {error && <span className="text-destructive flex items-center gap-1"><XCircle className="w-3.5 h-3.5" />{error}</span>}
             {!error && selectedLayouts.size === 0 && selectedTables.size === 0 && (
-              <span className="text-amber-400 flex items-center gap-1">
+              <span className="text-warning flex items-center gap-1">
                 <XCircle className="w-3.5 h-3.5" />
                 Select at least one layout or OData table to enable saving
               </span>
             )}
-            {saved && <span className="text-emerald-400 flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" />Compiled schema saved — ready for tool generation</span>}
+            {saved && <span className="text-success flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" />Compiled schema saved — ready for tool generation</span>}
           </div>
         )}
       </DialogContent>

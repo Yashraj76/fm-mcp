@@ -130,10 +130,10 @@ export function DatabasePicker({ isOpen, onClose, serverId, serverName, serverHo
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent size="lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-lg">
-            <Database className="w-5 h-5 text-purple-400" />
+          <DialogTitle>
+            <Database />
             Pick a Database — {serverName}
           </DialogTitle>
           <p className="text-sm text-muted-foreground">{serverHost} · {databases.length} databases available</p>
@@ -160,7 +160,7 @@ export function DatabasePicker({ isOpen, onClose, serverId, serverName, serverHo
               </div>
             )}
             {error && (
-              <div className="flex items-center gap-2 text-red-400 text-sm py-4 px-2">
+              <div className="flex items-center gap-2 text-destructive text-sm py-4 px-2">
                 <XCircle className="w-4 h-4" /> {error}
                 <Button size="sm" variant="ghost" onClick={loadDatabases} className="ml-auto">
                   <RefreshCw className="w-3 h-3" />
@@ -176,18 +176,18 @@ export function DatabasePicker({ isOpen, onClose, serverId, serverName, serverHo
                 onClick={() => !db.hasConnection && pickDb(db.name)}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-all text-sm ${
                   selectedDb === db.name
-                    ? 'bg-purple-500/20 border border-purple-500/40'
+                    ? 'bg-highlight/20 border border-highlight/40'
                     : db.hasConnection
                     ? 'opacity-50 cursor-not-allowed bg-muted'
                     : 'bg-muted/50 hover:bg-muted border border-transparent cursor-pointer'
                 }`}
               >
-                <Database className={`w-4 h-4 shrink-0 ${selectedDb === db.name ? 'text-purple-400' : 'text-muted-foreground'}`} />
+                <Database className={`w-4 h-4 shrink-0 ${selectedDb === db.name ? 'text-highlight' : 'text-muted-foreground'}`} />
                 <span className="flex-1 font-medium">{db.name}</span>
                 {db.hasConnection ? (
-                  <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30 text-xs">Connected</Badge>
+                  <Badge className="bg-success/20 text-success border-success/30 text-xs">Connected</Badge>
                 ) : (
-                  <Badge className="bg-green-500/20 text-green-400 border-green-500/30 text-xs">Available</Badge>
+                  <Badge className="bg-success/20 text-success border-success/30 text-xs">Available</Badge>
                 )}
               </button>
             ))}
@@ -197,8 +197,8 @@ export function DatabasePicker({ isOpen, onClose, serverId, serverName, serverHo
           {selectedDb && (
             <div className="border rounded-lg p-4 space-y-3 bg-muted/30">
               <p className="text-sm font-medium flex items-center gap-2">
-                <ArrowRight className="w-4 h-4 text-purple-400" />
-                File credentials for <span className="text-purple-500 dark:text-purple-300">{selectedDb}</span>
+                <ArrowRight className="w-4 h-4 text-highlight" />
+                File credentials for <span className="text-highlight">{selectedDb}</span>
               </p>
               <div className="space-y-1.5">
                 <Label className="text-xs">Connection Name</Label>
@@ -239,15 +239,15 @@ export function DatabasePicker({ isOpen, onClose, serverId, serverName, serverHo
                 </div>
               </div>
               {saveError && (
-                <p className="text-red-400 text-xs flex items-center gap-1.5">
+                <p className="text-destructive text-xs flex items-center gap-1.5">
                   <XCircle className="w-3.5 h-3.5" /> {saveError}
                 </p>
               )}
               {testResult && (
                 <div className={`flex items-center gap-2 text-sm rounded-lg px-3 py-2 border ${
                   testResult.ok
-                    ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
-                    : 'text-red-400 bg-red-500/10 border-red-500/20'
+                    ? 'text-success bg-success/10 border-success/20'
+                    : 'text-destructive bg-destructive/10 border-destructive/20'
                 }`}>
                   {testResult.ok ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4 shrink-0" />}
                   <span className="truncate">{testResult.msg}</span>
@@ -258,7 +258,7 @@ export function DatabasePicker({ isOpen, onClose, serverId, serverName, serverHo
                   variant="outline"
                   onClick={handleTestAndCreate}
                   disabled={!!creating || testing}
-                  className="border-purple-500/30 text-purple-400 hover:bg-purple-500/10 h-9 px-2 text-sm"
+                  className="border-highlight/30 text-highlight hover:bg-highlight/10 h-9 px-2 text-sm"
                 >
                   {testing && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                   Test & Create
@@ -266,7 +266,7 @@ export function DatabasePicker({ isOpen, onClose, serverId, serverName, serverHo
                 <Button
                   onClick={handleCreate}
                   disabled={!!creating || testing}
-                  className="bg-purple-600 hover:bg-purple-700 h-9 px-2 text-sm"
+                  className="h-9 px-2 text-sm"
                 >
                   {creating === selectedDb && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                   Create

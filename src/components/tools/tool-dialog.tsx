@@ -64,7 +64,7 @@ function TestResultSummary({ data, isSuccess }: { data: unknown; isSuccess: bool
         ? ((data as any).error || (data as any).message || JSON.stringify(data))
         : String(data ?? 'Unknown error')
     return (
-      <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400 whitespace-pre-wrap">
+      <div className="rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive whitespace-pre-wrap">
         {errMsg}
       </div>
     )
@@ -82,7 +82,7 @@ function TestResultSummary({ data, isSuccess }: { data: unknown; isSuccess: bool
     const cols = first ? Object.keys(first).slice(0, 5) : []
     return (
       <div className="space-y-2">
-        <p className="text-sm text-green-400 flex items-center gap-2">
+        <p className="text-sm text-success flex items-center gap-2">
           <CheckCircle2 className="size-4 shrink-0" />
           {count} record{count !== 1 ? 's' : ''} returned
         </p>
@@ -116,7 +116,7 @@ function TestResultSummary({ data, isSuccess }: { data: unknown; isSuccess: bool
 
   const entries = Object.entries(raw || {}).slice(0, 10)
   if (entries.length === 0) {
-    return <p className="text-sm text-green-400 flex items-center gap-2"><CheckCircle2 className="size-4" />Success</p>
+    return <p className="text-sm text-success flex items-center gap-2"><CheckCircle2 className="size-4" />Success</p>
   }
   return (
     <div className="rounded-lg border bg-muted/10 divide-y text-xs">
@@ -874,15 +874,15 @@ export function ToolDialog({ prefilledData: propPrefilledData }: ToolDialogProps
 
   return (
     <Dialog open={isOpen} onOpenChange={handleCloseDialog}>
-      <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col p-0">
+      <DialogContent size="xl" className="flex flex-col overflow-hidden p-0">
         <DialogHeader className="px-6 pt-6 pb-0">
-          <DialogTitle className="flex items-center gap-2">
-            <Wrench className="size-5" />
+          <DialogTitle>
+            <Wrench />
             {isEditing ? 'Edit Tool' : 'Create New Tool'}
             {(existingTool?.isAiGenerated || toolDialogPrefilledData) && (
               <Badge
                 variant="outline"
-                className="text-[10px] gap-1 bg-violet-500/20 text-violet-400 border-violet-500/30"
+                className="text-[10px] gap-1 bg-highlight/20 text-highlight border-highlight/30"
               >
                 AI Generated
               </Badge>
@@ -1058,7 +1058,7 @@ export function ToolDialog({ prefilledData: propPrefilledData }: ToolDialogProps
                       />
                       <Label htmlFor="use-odata" className="text-sm cursor-pointer">
                         <span className="flex items-center gap-1.5">
-                          <Globe className="size-3.5 text-violet-400" />
+                          <Globe className="size-3.5 text-highlight" />
                           Use OData API
                         </span>
                         <span className="text-xs text-muted-foreground font-normal block mt-0.5">
@@ -1069,7 +1069,7 @@ export function ToolDialog({ prefilledData: propPrefilledData }: ToolDialogProps
                   )}
 
                   {schemaHint && (
-                    <p className="flex items-center gap-1 text-xs text-amber-500">
+                    <p className="flex items-center gap-1 text-xs text-warning">
                       <AlertTriangle className="size-3 shrink-0" />{schemaHint}
                     </p>
                   )}
@@ -1164,7 +1164,7 @@ export function ToolDialog({ prefilledData: propPrefilledData }: ToolDialogProps
 
                     {showAdvancedJson && (
                       <div className="px-4 pb-4 space-y-2">
-                        <p className="text-xs text-amber-500">
+                        <p className="text-xs text-warning">
                           ⚠ Advanced JSON overrides the form fields above on save.
                         </p>
                         <Textarea
@@ -1241,8 +1241,8 @@ export function ToolDialog({ prefilledData: propPrefilledData }: ToolDialogProps
                               variant="outline"
                               className={cn(
                                 testResult.status >= 200 && testResult.status < 300
-                                  ? 'bg-green-500/20 text-green-400 border-green-500/30'
-                                  : 'bg-red-500/20 text-red-400 border-red-500/30',
+                                  ? 'bg-success/20 text-success border-success/30'
+                                  : 'bg-destructive/20 text-destructive border-destructive/30',
                               )}
                             >
                               {testResult.status >= 200 && testResult.status < 300 ? (
@@ -1351,12 +1351,12 @@ export function ToolDialog({ prefilledData: propPrefilledData }: ToolDialogProps
 
             <DialogFooter className="px-6 py-4 border-t flex-shrink-0">
               {needsRetest && (
-                <span className="flex items-center gap-1 text-xs text-amber-500 mr-auto">
+                <span className="flex items-center gap-1 text-xs text-warning mr-auto">
                   <AlertTriangle className="size-3 shrink-0" />
                   {hasEverPassedTest ? 'Config changed — re-test before saving' : 'Test the tool before saving'}
                 </span>
               )}
-              <Button variant="ghost" onClick={() => handleCloseDialog(false)}>
+              <Button variant="outline" onClick={() => handleCloseDialog(false)}>
                 {toolDialogPrefilledData && aiReviewQueue.length > 0 ? 'Skip / Next Tool' : 'Cancel'}
               </Button>
               <Button

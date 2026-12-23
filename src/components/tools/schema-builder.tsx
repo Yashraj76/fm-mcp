@@ -362,12 +362,12 @@ function PropertyRow({ property, index, onChange, onRemove, canRemove, available
 
 function TypeBadge({ type }: { type: SchemaProperty['type'] }) {
   const colorMap: Record<string, string> = {
-    string: 'bg-green-500/20 text-green-400 border-green-500/30',
-    number: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-    integer: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30',
-    boolean: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-    array: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
-    object: 'bg-pink-500/20 text-pink-400 border-pink-500/30',
+    string: 'bg-success/20 text-success border-success/30',
+    number: 'bg-info/20 text-info border-info/30',
+    integer: 'bg-info/20 text-info border-info/30',
+    boolean: 'bg-highlight/20 text-highlight border-highlight/30',
+    array: 'bg-warning/20 text-warning border-warning/30',
+    object: 'bg-highlight/20 text-highlight border-highlight/30',
   }
 
   return (

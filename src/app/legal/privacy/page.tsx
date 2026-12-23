@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <article className="prose prose-invert max-w-none">
-      <div className="mb-8 rounded-md border border-yellow-500/40 bg-yellow-500/10 px-4 py-3 text-sm text-yellow-400">
+      <div className="mb-8 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning">
         <strong>Legal review pending.</strong> This document is a placeholder and has not been reviewed by legal counsel. Do not rely on it. Replace with a legally-reviewed Privacy Policy before public launch.
       </div>
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHeader } from '@/components/page-header'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/utils/api-client'
 import { useAppStore } from '@/lib/store'
@@ -159,11 +160,8 @@ export function DeploymentsPage() {
   // No server selected
   if (!currentServerId) {
     return (
-      <div className="p-6 space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Deployment History</h1>
-          <p className="text-muted-foreground text-sm mt-1">Select a server to view deployments</p>
-        </div>
+      <div className="space-y-6">
+        <PageHeader title="Deployment History" description="Select a server to view deployments" />
         {isLoadingServers ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-20 w-full" />)}
@@ -218,7 +216,7 @@ export function DeploymentsPage() {
 
   if (isLoading) {
     return (
-      <div className="p-6 space-y-4">
+      <div className="space-y-4">
         <div className="flex items-center justify-between">
           <Skeleton className="h-8 w-48" />
           <Skeleton className="h-8 w-32" />
@@ -232,15 +230,8 @@ export function DeploymentsPage() {
 
   if (isError) {
     return (
-      <div className="p-6 space-y-4">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" aria-label="Back to Servers" asChild>
-            <Link href="/servers" onClick={() => setCurrentServer(null)}>
-              <ArrowLeft className="size-4" />
-            </Link>
-          </Button>
-          <h1 className="text-2xl font-bold tracking-tight">Deployment History</h1>
-        </div>
+      <div className="space-y-4">
+        <PageHeader title="Deployment History" back={{ label: 'Back to Servers', href: '/servers', onClick: () => setCurrentServer(null) }} />
         <Card className="border-destructive/30 bg-destructive/5">
           <CardContent className="p-6 text-center">
             <p className="text-sm text-destructive font-medium">Failed to load deployment history</p>
@@ -255,29 +246,18 @@ export function DeploymentsPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" aria-label="Back to Servers" asChild>
-            <Link href="/servers" onClick={() => setCurrentServer(null)}>
-              <ArrowLeft className="size-4" />
-            </Link>
+    <div className="space-y-6">
+      <PageHeader
+        title="Deployment History"
+        description={server && <>Server: <span className="font-medium text-foreground">{server.name}</span> · {deployments.length} {deployments.length === 1 ? 'deployment' : 'deployments'}</>}
+        back={{ label: 'Back to Servers', href: '/servers', onClick: () => setCurrentServer(null) }}
+        actions={
+          <Button size="sm" onClick={() => setShowDeployDialog(true)}>
+            <Rocket className="size-4" />
+            Deploy Current
           </Button>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Deployment History</h1>
-            {server && (
-              <p className="text-muted-foreground text-sm mt-0.5">
-                Server: <span className="font-medium text-foreground">{server.name}</span> — {deployments.length} {deployments.length === 1 ? 'deployment' : 'deployments'}
-              </p>
-            )}
-          </div>
-        </div>
-        <Button size="sm" onClick={() => setShowDeployDialog(true)}>
-          <Rocket className="size-4" />
-          Deploy Current
-        </Button>
-      </div>
+        }
+      />
 
       {/* Deployments List */}
       {deployments.length === 0 ? (
@@ -328,7 +308,7 @@ export function DeploymentsPage() {
                         </span>
                       )}
                       {deployment.rolledBackAt && (
-                        <span className="flex items-center gap-1 text-orange-500">
+                        <span className="flex items-center gap-1 text-warning">
                           <RotateCcw className="size-3" />
                           Rolled back {format(new Date(deployment.rolledBackAt), 'MMM d, yyyy')}
                         </span>
@@ -374,7 +354,7 @@ export function DeploymentsPage() {
                             <AlertDialogCancel autoFocus>Cancel</AlertDialogCancel>
                             <AlertDialogAction
                               onClick={() => rollbackMutation.mutate(deployment.id)}
-                              className="bg-orange-500 text-white hover:bg-orange-500/90"
+                              variant="destructive"
                             >
                               Confirm Rollback
                             </AlertDialogAction>
@@ -392,10 +372,10 @@ export function DeploymentsPage() {
 
       {/* Deploy Dialog */}
       <Dialog open={showDeployDialog} onOpenChange={setShowDeployDialog}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent size="sm">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Rocket className="size-5 text-primary" />
+            <DialogTitle>
+              <Rocket />
               Deploy Current Version
             </DialogTitle>
             <DialogDescription>
@@ -430,10 +410,10 @@ export function DeploymentsPage() {
 
       {/* Snapshot Dialog */}
       <Dialog open={showSnapshotDialog} onOpenChange={setShowSnapshotDialog}>
-        <DialogContent className="sm:max-w-2xl max-h-[80vh]">
+        <DialogContent size="lg">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <FileJson className="size-5 text-primary" />
+            <DialogTitle>
+              <FileJson />
               Configuration Snapshot
             </DialogTitle>
             <DialogDescription>The deployed configuration at the time of this deployment.</DialogDescription>

@@ -263,7 +263,7 @@ export function ServerPlayground({
 
                   {/* Timeout notice */}
                   {msg.status === 'timeout' && (
-                    <div className="flex items-center gap-2 text-xs text-amber-400 px-1 animate-in fade-in duration-300">
+                    <div className="flex items-center gap-2 text-xs text-warning px-1 animate-in fade-in duration-300">
                       <Clock className="size-3.5 shrink-0" />
                       Session timed out after {Math.round(POLL_TIMEOUT_MS / 60_000)} min. The task may still be running — refresh to check.
                     </div>
@@ -293,7 +293,7 @@ export function ServerPlayground({
                           onClick={toggle}
                           className="w-full bg-muted/30 px-4 py-2.5 border-b border-border/50 flex items-center justify-between hover:bg-muted/50 transition-colors"
                         >
-                          <span className="text-xs font-semibold text-emerald-500 flex items-center gap-2 tracking-wide uppercase">
+                          <span className="text-xs font-semibold text-success flex items-center gap-2 tracking-wide uppercase">
                             <CheckCircle2 className="size-4" />
                             {hasAnswer ? 'View Raw Data' : 'Final Output'}
                           </span>
@@ -382,11 +382,11 @@ export function ServerPlayground({
             <div className="space-y-8 animate-in fade-in duration-700">
               {activeSessionMsg.plan && (
                 <div className="space-y-2.5">
-                  <span className="text-[10px] font-bold text-violet-400 uppercase tracking-widest flex items-center gap-1.5">
-                    <span className="size-1.5 rounded-full bg-violet-400" />
+                  <span className="text-[10px] font-bold text-highlight uppercase tracking-widest flex items-center gap-1.5">
+                    <span className="size-1.5 rounded-full bg-highlight" />
                     Agent Intent
                   </span>
-                  <div className="text-sm bg-violet-500/10 text-violet-200/90 p-3.5 rounded-xl border border-violet-500/20 shadow-inner leading-relaxed">
+                  <div className="text-sm bg-highlight/10 text-highlight p-3.5 rounded-xl border border-highlight/20 shadow-inner leading-relaxed">
                     {activeSessionMsg.plan.intent}
                   </div>
                 </div>
@@ -394,11 +394,11 @@ export function ServerPlayground({
 
               {activeSessionMsg.steps && activeSessionMsg.steps.length > 0 && (
                 <div className="space-y-4">
-                  <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest flex items-center gap-1.5">
-                    <span className="size-1.5 rounded-full bg-blue-400" />
+                  <span className="text-[10px] font-bold text-info uppercase tracking-widest flex items-center gap-1.5">
+                    <span className="size-1.5 rounded-full bg-info" />
                     Execution Sequence
                   </span>
-                  <div className="space-y-4 relative before:absolute before:inset-0 before:ml-[11px] before:h-full before:w-[2px] before:bg-gradient-to-b before:from-blue-500/20 before:via-border before:to-transparent">
+                  <div className="space-y-4 relative before:absolute before:inset-0 before:ml-[11px] before:h-full before:w-[2px] before:bg-gradient-to-b before:from-info/20 before:via-border before:to-transparent">
                     {activeSessionMsg.steps.map((step, idx) => (
                       <div
                         key={idx}
@@ -407,7 +407,7 @@ export function ServerPlayground({
                       >
                         <div
                           className={`flex items-center justify-center size-6 rounded-full border-[3px] border-background shadow-md shrink-0 mt-0.5 z-10 transition-colors duration-300
-                          ${step.status === 'running' ? 'bg-blue-500 ring-4 ring-blue-500/20' : step.status === 'done' ? 'bg-emerald-500' : 'bg-rose-500'}`}
+                          ${step.status === 'running' ? 'bg-info ring-4 ring-info/20' : step.status === 'done' ? 'bg-success' : 'bg-destructive'}`}
                         >
                           {step.status === 'running' ? (
                             <Loader2 className="size-3 text-white animate-spin" />
@@ -420,7 +420,7 @@ export function ServerPlayground({
                         <div
                           className={`flex-1 bg-card/60 backdrop-blur-sm border shadow-sm p-3.5 rounded-xl space-y-1.5 transition-all duration-300 ${
                             step.status === 'running'
-                              ? 'border-blue-500/30 bg-blue-500/5'
+                              ? 'border-info/30 bg-info/5'
                               : 'border-border/50 group-hover:border-border'
                           }`}
                         >
@@ -436,8 +436,8 @@ export function ServerPlayground({
                           </div>
                           <p className="text-xs text-muted-foreground leading-relaxed">{step.reason}</p>
                           {step.error && (
-                            <div className="mt-2 p-2 bg-rose-500/10 border border-rose-500/20 rounded-lg">
-                              <p className="text-[11px] text-rose-400 font-medium font-mono break-all">{step.error}</p>
+                            <div className="mt-2 p-2 bg-destructive/10 border border-destructive/20 rounded-lg">
+                              <p className="text-[11px] text-destructive font-medium font-mono break-all">{step.error}</p>
                             </div>
                           )}
                         </div>
@@ -449,12 +449,12 @@ export function ServerPlayground({
 
               {/* Timeout notice in tracker */}
               {activeSessionMsg.status === 'timeout' && (
-                <div className="border border-amber-500/30 bg-amber-500/10 rounded-xl p-4 space-y-2 shadow-sm animate-in zoom-in-95 duration-300">
-                  <h3 className="text-sm font-semibold text-amber-500 flex items-center gap-2">
+                <div className="border border-warning/30 bg-warning/10 rounded-xl p-4 space-y-2 shadow-sm animate-in zoom-in-95 duration-300">
+                  <h3 className="text-sm font-semibold text-warning flex items-center gap-2">
                     <Clock className="size-4" />
                     Session Timed Out
                   </h3>
-                  <p className="text-xs text-amber-200/90 leading-relaxed">
+                  <p className="text-xs text-warning leading-relaxed">
                     Polling stopped after {Math.round(POLL_TIMEOUT_MS / 60_000)} minutes. The server task may still be
                     running in the background. Refresh the page to see the latest status.
                   </p>
@@ -463,16 +463,16 @@ export function ServerPlayground({
 
               {/* Error diagnostics */}
               {activeSessionMsg.status === 'error' && (
-                <div className="mt-8 border border-amber-500/30 bg-amber-500/10 rounded-xl p-4 space-y-3 shadow-sm animate-in zoom-in-95 duration-300">
-                  <h3 className="text-sm font-semibold text-amber-500 flex items-center gap-2">
+                <div className="mt-8 border border-warning/30 bg-warning/10 rounded-xl p-4 space-y-3 shadow-sm animate-in zoom-in-95 duration-300">
+                  <h3 className="text-sm font-semibold text-warning flex items-center gap-2">
                     <Info className="size-4" />
                     Diagnostics & Recovery
                   </h3>
-                  <p className="text-xs text-amber-200/90 leading-relaxed">
+                  <p className="text-xs text-warning leading-relaxed">
                     The agent encountered an error during execution. This usually happens when a required tool is
                     missing, authentication failed, or schema fields mismatched.
                   </p>
-                  <ul className="text-xs text-amber-200/80 list-disc list-inside mt-2 space-y-1.5 pl-1">
+                  <ul className="text-xs text-warning list-disc list-inside mt-2 space-y-1.5 pl-1">
                     <li>Review the error logs in the failed step above.</li>
                     <li>Verify database connectivity in settings.</li>
                     <li>Ensure AI tools accurately reflect your FileMaker relationships in the Schema Browser.</li>

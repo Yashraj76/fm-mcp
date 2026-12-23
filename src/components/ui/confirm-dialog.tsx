@@ -10,7 +10,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { cn } from '@/lib/utils'
 
 interface ConfirmDialogProps {
   open: boolean
@@ -19,7 +18,7 @@ interface ConfirmDialogProps {
   description: string
   confirmLabel?: string
   cancelLabel?: string
-  /** 'destructive' renders the confirm button in red; default is outline */
+  /** 'destructive' renders the confirm button in red; 'default' uses the primary style */
   variant?: 'destructive' | 'default'
   onConfirm: () => void
 }
@@ -52,10 +51,7 @@ export function ConfirmDialog({
           <AlertDialogCancel autoFocus>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
-            className={cn(
-              variant === 'destructive' &&
-                'bg-destructive text-destructive-foreground hover:bg-destructive/90',
-            )}
+            variant={variant}
           >
             {confirmLabel}
           </AlertDialogAction>

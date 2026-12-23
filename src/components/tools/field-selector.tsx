@@ -6,13 +6,13 @@ import { type FieldMeta } from '@/hooks/use-compiled-schema'
 import { cn } from '@/lib/utils'
 
 const RESULT_TYPE_COLORS: Record<string, string> = {
-  text: 'text-blue-400',
-  number: 'text-green-400',
-  date: 'text-yellow-400',
-  timestamp: 'text-yellow-400',
-  container: 'text-purple-400',
-  calculation: 'text-orange-400',
-  summary: 'text-pink-400',
+  text: 'text-info',
+  number: 'text-success',
+  date: 'text-warning',
+  timestamp: 'text-warning',
+  container: 'text-highlight',
+  calculation: 'text-warning',
+  summary: 'text-highlight',
 }
 
 interface FieldSelectorProps {

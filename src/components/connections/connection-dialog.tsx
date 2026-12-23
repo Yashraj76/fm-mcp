@@ -231,7 +231,7 @@ export function ConnectionDialog() {
 
   return (
     <Dialog open={showConnectionDialog} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>
             {isEditing ? 'Edit Connection' : 'New Connection'}
@@ -404,8 +404,8 @@ export function ConnectionDialog() {
           {testResult && (
             <div className={`rounded-lg border px-3 py-2.5 text-xs flex items-start gap-2 ${
               testResult.ok
-                ? 'bg-green-500/10 border-green-500/20 text-green-400'
-                : 'bg-red-500/10 border-red-500/20 text-red-400'
+                ? 'bg-success/10 border-success/20 text-success'
+                : 'bg-destructive/10 border-destructive/20 text-destructive'
             }`}>
               {testResult.ok
                 ? <CheckCircle2 className="size-3.5 shrink-0 mt-0.5" />

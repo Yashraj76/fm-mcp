@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 'use client'
 
+import { PageHeader } from '@/components/page-header'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -44,7 +45,6 @@ import {
   History,
   Loader2,
   ArrowRight,
-  Terminal,
 } from 'lucide-react'
 
 interface ExecutionResult {
@@ -113,14 +113,11 @@ export function ToolPlayground() {
 
   return (
     <div className="flex flex-col h-full gap-3">
-      {/* Header */}
-      <div className="flex items-center justify-between flex-shrink-0">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <Terminal className="size-6" />
-          Tool Playground
-        </h1>
-        
-        <div className="flex items-center gap-2">
+      <PageHeader
+        title="Tool Playground"
+        description="Try a tool by hand, or let an AI agent use the whole server"
+        actions={
+          <>
           <div className="w-[180px]">
             <Select 
               value={currentServerId || undefined} 
@@ -130,7 +127,7 @@ export function ToolPlayground() {
               }}
               disabled={isLoadingServers}
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="Select a server..." />
               </SelectTrigger>
               <SelectContent>
@@ -147,7 +144,7 @@ export function ToolPlayground() {
               onValueChange={setCurrentBranchId}
               disabled={isLoadingBranches || !currentServerId}
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="Select branch..." />
               </SelectTrigger>
               <SelectContent>
@@ -159,8 +156,9 @@ export function ToolPlayground() {
               </SelectContent>
             </Select>
           </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <Tabs defaultValue="manual" className="flex-1 flex flex-col min-h-0">
         <TabsList className="w-fit mb-2">
@@ -380,7 +378,7 @@ function ToolPlaygroundContent({
                     <Skeleton className="h-8 w-full" />
                   ) : (
                     <Select value={selectedToolId} onValueChange={setSelectedToolId}>
-                      <SelectTrigger className="h-8 text-xs">
+                      <SelectTrigger className="h-8 w-full text-xs">
                         <SelectValue placeholder="Choose a tool to test..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -489,10 +487,10 @@ function ToolPlaygroundContent({
                         variant="outline"
                         className={cn(
                           response.status >= 200 && response.status < 300
-                            ? 'bg-green-500/20 text-green-400 border-green-500/30'
+                            ? 'bg-success/20 text-success border-success/30'
                             : response.status >= 400 && response.status < 500
-                              ? 'bg-amber-500/20 text-amber-400 border-amber-500/30'
-                              : 'bg-red-500/20 text-red-400 border-red-500/30'
+                              ? 'bg-warning/20 text-warning border-warning/30'
+                              : 'bg-destructive/20 text-destructive border-destructive/30'
                         )}
                       >
                         {response.status >= 200 && response.status < 300 ? (
@@ -578,8 +576,8 @@ function ToolPlaygroundContent({
                           className={cn(
                             'text-[10px] flex-shrink-0',
                             item.status === 'success'
-                              ? 'bg-green-500/20 text-green-400 border-green-500/30'
-                              : 'bg-red-500/20 text-red-400 border-red-500/30'
+                              ? 'bg-success/20 text-success border-success/30'
+                              : 'bg-destructive/20 text-destructive border-destructive/30'
                           )}
                         >
                           {item.responseStatus}

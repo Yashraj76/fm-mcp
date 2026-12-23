@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHeader } from '@/components/page-header'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useAppStore } from '@/lib/store'
@@ -14,8 +15,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
 import {
-  ArrowLeft,
-  Server,
   Link2,
   Wrench,
   Pencil,
@@ -85,7 +84,7 @@ function ToolRow({ tool, onToggle, onEdit, onDelete, readOnly }: { tool: ToolIte
       )}
     >
       <div className="flex items-center gap-3 min-w-0">
-        <div className={`p-2 rounded-lg shrink-0 ${tool.isEnabled ? 'bg-blue-500/10 text-blue-500 dark:text-blue-400' : 'bg-muted text-muted-foreground'}`}>
+        <div className={`p-2 rounded-lg shrink-0 ${tool.isEnabled ? 'bg-info/10 text-info' : 'bg-muted text-muted-foreground'}`}>
           <Wrench className="size-4" />
         </div>
         <div className="flex flex-col min-w-0">
@@ -97,7 +96,7 @@ function ToolRow({ tool, onToggle, onEdit, onDelete, readOnly }: { tool: ToolIte
               </Badge>
             )}
             {tool._branchAction && tool._branchAction !== 'inherited' && (
-              <Badge variant="outline" className={`text-[10px] uppercase font-bold tracking-wider py-0 px-1.5 ${tool._branchAction === 'modified' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-green-500/10 text-green-400 border-green-500/20'}`}>
+              <Badge variant="outline" className={`text-[10px] uppercase font-bold tracking-wider py-0 px-1.5 ${tool._branchAction === 'modified' ? 'bg-warning/10 text-warning border-warning/20' : 'bg-success/10 text-success border-success/20'}`}>
                 {tool._branchAction}
               </Badge>
             )}
@@ -111,7 +110,7 @@ function ToolRow({ tool, onToggle, onEdit, onDelete, readOnly }: { tool: ToolIte
               <Button 
                 variant="ghost" 
                 size="icon" 
-                className="size-8 rounded-lg border hover:border-blue-500/30 hover:bg-blue-500/10 text-muted-foreground hover:text-blue-400 transition-all" 
+                className="size-8 rounded-lg border hover:border-info/30 hover:bg-info/10 text-muted-foreground hover:text-info/80 transition-all" 
                 onClick={onEdit}
                 title="Edit Tool"
                 aria-label="Edit tool"
@@ -123,7 +122,7 @@ function ToolRow({ tool, onToggle, onEdit, onDelete, readOnly }: { tool: ToolIte
               <Button 
                 variant="ghost" 
                 size="icon" 
-                className="size-8 rounded-lg border hover:border-red-500/30 hover:bg-red-500/10 text-muted-foreground hover:text-red-400 transition-all" 
+                className="size-8 rounded-lg border hover:border-destructive/30 hover:bg-destructive/10 text-muted-foreground hover:text-destructive/80 transition-all" 
                 onClick={onDelete}
                 title="Delete Tool"
                 aria-label="Delete tool"
@@ -137,7 +136,7 @@ function ToolRow({ tool, onToggle, onEdit, onDelete, readOnly }: { tool: ToolIte
                 size="icon"
                 className={`size-8 rounded-lg border transition-all ${
                   tool.isEnabled 
-                    ? 'bg-emerald-500/10 border-emerald-500/20 hover:border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/20' 
+                    ? 'bg-success/10 border-success/20 hover:border-success/40 text-success hover:bg-success/20' 
                     : 'bg-muted border hover:border-muted-foreground/30 text-muted-foreground hover:bg-muted/80'
                 }`}
                 onClick={onToggle}
@@ -152,7 +151,7 @@ function ToolRow({ tool, onToggle, onEdit, onDelete, readOnly }: { tool: ToolIte
           <div className="flex items-center gap-1.5">
             <span className={`text-[10px] uppercase font-bold tracking-wider py-0.5 px-2 rounded-full border ${
               tool.isEnabled 
-                ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' 
+                ? 'bg-success/10 border-success/20 text-success' 
                 : 'bg-muted border text-muted-foreground'
             }`}>
               {tool.isEnabled ? 'Enabled' : 'Disabled'}
@@ -379,8 +378,8 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
   if (isError) {
     const isMissing = (error as ApiError | null)?.status === 404
     return (
-      <div className="p-6">
-        <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-500 space-y-3">
+      <div>
+        <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive space-y-3">
           <p>{isMissing ? 'This server no longer exists.' : error?.message || 'Failed to load server details.'}</p>
           <div className="flex gap-2">
             {!isMissing && (
@@ -397,7 +396,7 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
 
   if (isLoading || !server) {
     return (
-      <div className="p-6 space-y-4">
+      <div className="space-y-4">
         <div className="flex items-center gap-4">
           <Skeleton className="size-8" />
           <Skeleton className="h-8 w-48" />
@@ -415,47 +414,30 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
   const lastDeployment = server.deployments?.[0]
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Back to Servers"
-            asChild
-          >
-            <Link href="/servers" onClick={() => setCurrentServer(null)}>
-              <ArrowLeft className="size-4" />
-            </Link>
-          </Button>
-          <div>
-            <div className="flex items-center gap-3">
-              <Server className="size-5 text-muted-foreground" />
-              <h1 className="text-2xl font-bold tracking-tight">{server.name}</h1>
-              <StatusBadge status={server.status} />
-            </div>
-            {server.description && (
-              <p className="text-muted-foreground text-sm mt-0.5">{server.description}</p>
-            )}
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => setShowConfigDialog(true)}>
-            <FileJson className="size-3.5" />
-            Generate Config
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setShowServerDialog(true, server.id)}>
-            <Pencil className="size-3.5" />
-            Edit
-          </Button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title={server.name}
+        badge={<StatusBadge status={server.status} />}
+        description={server.description}
+        back={{ label: 'Back to Servers', href: '/servers', onClick: () => setCurrentServer(null) }}
+        actions={
+          <>
+            <Button variant="outline" size="sm" onClick={() => setShowConfigDialog(true)}>
+              <FileJson className="size-3.5" />
+              Generate Config
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setShowServerDialog(true, server.id)}>
+              <Pencil className="size-3.5" />
+              Edit
+            </Button>
+          </>
+        }
+      />
 
       {/* Server Info & Connections — a single compact row so the tools list
           below gets most of the vertical space. */}
-      <Card className="overflow-hidden">
-        <div className="p-3 flex flex-wrap items-center gap-4">
+      <Card className="overflow-hidden py-0">
+        <div className="p-4 flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-1.5">
             <span className="text-xs text-muted-foreground">Version:</span>
             <span className="text-sm font-semibold">v{server.version}</span>
@@ -487,7 +469,7 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
                       key={conn.connection.id}
                       className="flex items-center gap-1.5 bg-muted/30 border hover:border-foreground/10 transition-colors rounded-md px-2 py-1 text-xs"
                     >
-                      <Link2 className="size-3 text-blue-400 shrink-0" />
+                      <Link2 className="size-3 text-info shrink-0" />
                       <span className="font-medium truncate max-w-[120px]">{conn.connection.name}</span>
                       <Badge variant="outline" className="text-[9px] py-0 px-1 font-mono">{conn.connection.database}</Badge>
                       <span className="text-muted-foreground whitespace-nowrap" title={`${layouts} layouts, ${tables} OData tables`}>
@@ -541,7 +523,6 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
               isOnMainBranch ? (
                 <Button
                   size="sm"
-                  className="bg-blue-600 hover:bg-blue-500 text-white gap-1.5 shadow-lg shadow-blue-900/20"
                   onClick={async () => {
                     try {
                       await api.post<any>(`/api/servers/${currentServerId}/deployments`, {
@@ -590,28 +571,27 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
         <TabsContent value="edit" className="mt-4">
           <div className="grid lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-4">
-              <Card>
-                <CardHeader className="pb-3 border-b">
+              <Card className="gap-4">
+                <CardHeader className="border-b">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <CardTitle className="text-sm font-semibold text-foreground">
                       Tools ({branchTools.length} total, {activeTools.length} active)
                     </CardTitle>
                     <div className="flex items-center gap-2 flex-wrap">
                       <Button variant="outline" size="sm" onClick={() => setShowAiPromptDialog(true)}>
-                        <Sparkles className="size-3.5 mr-1.5 text-violet-400" />
+                        <Sparkles className="size-3.5 mr-1.5 text-highlight" />
                         AI Assistant
                       </Button>
                       <Button 
-                        variant="secondary" 
-                        size="sm" 
-                        className="bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20 gap-1.5 border border-indigo-500/10" 
+                        variant="outline"
+                        size="sm"
                         onClick={() => setShowAutoGenerateDialog(true)} 
                         disabled={!currentBranchId}
                       >
-                        <Brain className="size-3.5" />
-                        Auto-Generate Suite
+                        <Brain className="size-3.5 text-highlight" />
+                        Auto-Generate
                       </Button>
-                      <Button size="sm" className="bg-blue-600 hover:bg-blue-500 text-white" onClick={() => setShowToolDialog(true, null, server?.connections?.[0]?.connection?.id ?? null)}>
+                      <Button size="sm" onClick={() => setShowToolDialog(true, null, server?.connections?.[0]?.connection?.id ?? null)}>
                         <Plus className="size-3.5 mr-1.5" />
                         Add Tool
                       </Button>
@@ -655,7 +635,7 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
                 <CardHeader className="pb-3 border-b">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2">
-                      <GitBranch className="size-4 text-blue-400" />
+                      <GitBranch className="size-4 text-info" />
                       Branches
                     </CardTitle>
                     <Button variant="outline" size="sm" className="h-7 px-2" onClick={() => setShowBranchDialog(true)}>
@@ -675,19 +655,19 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
                           key={branch.id} 
                           className={`group/branch flex flex-col p-3 rounded-xl border transition-all duration-200 cursor-pointer ${
                             isSelected 
-                              ? 'bg-blue-500/5 border-blue-500/30 shadow-sm shadow-blue-500/5' 
+                              ? 'bg-info/5 border-info/30 shadow-sm shadow-info/5' 
                               : 'bg-card border hover:bg-muted/50 hover:border-foreground/10'
                           }`}
                           onClick={() => setCurrentBranch(branch.id)}
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2 min-w-0">
-                              <GitBranch className={`size-3.5 shrink-0 ${isSelected ? 'text-blue-400' : 'text-muted-foreground'}`} />
+                              <GitBranch className={`size-3.5 shrink-0 ${isSelected ? 'text-info' : 'text-muted-foreground'}`} />
                               <span className={`text-sm font-semibold truncate ${isSelected ? 'text-foreground' : 'text-muted-foreground'}`}>
                                 {branch.name}
                               </span>
                               {branch.isDefault && (
-                                <Badge className="bg-blue-500/10 text-blue-400 border border-blue-500/20 text-[10px] font-bold py-0 px-1">
+                                <Badge className="bg-info/10 text-info border border-info/20 text-[10px] font-bold py-0 px-1">
                                   default
                                 </Badge>
                               )}
@@ -712,7 +692,7 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="size-6 rounded hover:bg-blue-500/10 hover:text-blue-400 text-muted-foreground"
+                                  className="size-6 rounded hover:bg-info/10 hover:text-info/80 text-muted-foreground"
                                   onClick={(e) => {
                                     e.stopPropagation()
                                     openConfirm({
@@ -730,7 +710,7 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="size-6 rounded hover:bg-orange-500/10 hover:text-orange-400 text-muted-foreground"
+                                  className="size-6 rounded hover:bg-warning/10 hover:text-warning/80 text-muted-foreground"
                                   onClick={(e) => {
                                     e.stopPropagation()
                                     archiveMutation.mutate(branch.id)
@@ -743,7 +723,7 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="size-6 rounded hover:bg-red-500/10 hover:text-red-400 text-muted-foreground"
+                                  className="size-6 rounded hover:bg-destructive/10 hover:text-destructive/80 text-muted-foreground"
                                   onClick={(e) => {
                                     e.stopPropagation()
                                     openConfirm({
@@ -778,7 +758,7 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
               <CardHeader className="pb-3 border-b">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-sm font-semibold text-foreground">Tools Preview (Staging)</CardTitle>
-                  <Badge variant="outline" className="bg-yellow-500/15 text-yellow-500 border-yellow-500/20">
+                  <Badge variant="outline" className="bg-warning/15 text-warning border-warning/20">
                     Read-Only Preview
                   </Badge>
                 </div>
@@ -835,7 +815,7 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
               <CardHeader className="pb-3 border-b">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-sm font-semibold text-foreground">Deployed Tools</CardTitle>
-                  <Badge variant="outline" className="bg-emerald-500/15 text-emerald-400 border-emerald-500/20">
+                  <Badge variant="outline" className="bg-success/15 text-success border-success/20">
                     Production
                   </Badge>
                 </div>
@@ -855,7 +835,7 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
                   return (
                     <>
                       <div className="flex items-center gap-3 mb-4 text-sm text-muted-foreground px-1 bg-muted/30 border p-2 rounded-lg">
-                        <Clock className="size-4 text-blue-400" />
+                        <Clock className="size-4 text-info" />
                         <span>
                           Version <strong className="text-foreground font-mono">v{lastDeployment.version}</strong> — Deployed{' '}
                           {lastDeployment.deployedAt 
@@ -899,7 +879,7 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
                             <span className="text-sm font-bold text-foreground font-mono font-bold">v{deployment.version}</span>
                             <StatusBadge status={deployment.status} />
                             {index === 0 && (
-                              <Badge className="bg-blue-500/10 text-blue-400 border border-blue-500/20 text-[10px] font-bold">
+                              <Badge className="bg-info/10 text-info border border-info/20 text-[10px] font-bold">
                                 Current Live
                               </Badge>
                             )}
@@ -923,7 +903,7 @@ export function ServerDetailPage({ serverId }: ServerDetailPageProps) {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="size-7 rounded-md border hover:border-orange-500/30 hover:bg-orange-500/10 text-muted-foreground hover:text-orange-400 transition-all"
+                              className="size-7 rounded-md border hover:border-warning/30 hover:bg-warning/10 text-muted-foreground hover:text-warning/80 transition-all"
                               onClick={() =>
                                 openConfirm({
                                   title: `Roll back to v${deployment.version}`,

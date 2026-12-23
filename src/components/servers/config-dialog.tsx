@@ -68,13 +68,13 @@ function CopyButton({ text, label, size = 'sm' }: { text: string; label?: string
   if (size === 'icon') {
     return (
       <Button variant="ghost" size="icon" className="size-7 shrink-0" onClick={handleCopy} aria-label="Copy to clipboard">
-        {copied ? <Check className="size-3.5 text-green-500" /> : <Copy className="size-3.5" />}
+        {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
       </Button>
     )
   }
   return (
     <Button variant="secondary" size="sm" onClick={handleCopy} className="shrink-0 gap-1.5">
-      {copied ? <><Check className="size-3.5 text-green-500" />{label ? `${label} Copied` : 'Copied'}</> : <><Copy className="size-3.5" />{label || 'Copy'}</>}
+      {copied ? <><Check className="size-3.5 text-success" />{label ? `${label} Copied` : 'Copied'}</> : <><Copy className="size-3.5" />{label || 'Copy'}</>}
     </Button>
   )
 }
@@ -97,7 +97,7 @@ function RevealableToken({ value }: { value: string }) {
   const [shown, setShown] = useState(false)
   return (
     <div className="flex items-center gap-2 bg-muted rounded-lg px-3 py-2 border font-mono text-sm">
-      <span className="flex-1 text-green-400 break-all">{shown ? value : '•'.repeat(Math.min(value.length, 48))}</span>
+      <span className="flex-1 text-success break-all">{shown ? value : '•'.repeat(Math.min(value.length, 48))}</span>
       <button onClick={() => setShown(s => !s)} className="text-muted-foreground hover:text-foreground transition-colors shrink-0" aria-label={shown ? "Hide token" : "Show token"}>
         {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
@@ -158,11 +158,11 @@ export function ConfigDialog() {
 
   return (
     <Dialog open={showConfigDialog} onOpenChange={(open) => { setShowConfigDialog(open); if (!open) setNewApiKey(null) }}>
-      <DialogContent className="sm:max-w-2xl max-h-[92vh] overflow-y-auto p-0">
-        <DialogHeader className="p-6 pb-0 sticky top-0 bg-background z-10 border-b pb-4">
+      <DialogContent size="lg" showCloseButton={false} className="p-0">
+        <DialogHeader className="p-6 pb-0 sticky top-0 bg-popover z-10 border-b pb-4">
           <div className="flex items-center justify-between">
-            <DialogTitle className="text-lg font-semibold text-foreground flex items-center gap-2">
-              <FileJson className="size-5 text-blue-400" />
+            <DialogTitle>
+              <FileJson />
               MCP Server Config
               {config && (
                 <Badge variant="outline" className="text-xs font-mono">
@@ -191,10 +191,10 @@ export function ConfigDialog() {
         <div className="px-6 pb-6 space-y-6 mt-4">
           {/* Branch indicator — shown when viewing a non-default branch config */}
           {config && !config.isDefaultBranch && (
-            <div className="flex items-center gap-2.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-2.5">
-              <GitBranch className="size-4 text-indigo-400 shrink-0" />
-              <p className="text-xs text-indigo-300">
-                Viewing config for branch <span className="font-semibold text-indigo-200">{config.activeBranchName}</span>.
+            <div className="flex items-center gap-2.5 rounded-lg border border-highlight/30 bg-highlight/10 px-3 py-2.5">
+              <GitBranch className="size-4 text-highlight shrink-0" />
+              <p className="text-xs text-highlight">
+                Viewing config for branch <span className="font-semibold text-highlight">{config.activeBranchName}</span>.
                 Endpoint URLs include <code className="font-mono">?branchId={config.activeBranchId}</code> — AI clients
                 connecting to these URLs will see this branch&apos;s tools, not main.
               </p>
@@ -202,9 +202,9 @@ export function ConfigDialog() {
           )}
 
           {/* Security warning */}
-          <div className="flex items-start gap-3 rounded-lg border border-yellow-500/20 bg-yellow-500/5 px-3 py-2.5">
-            <AlertTriangle className="size-4 text-yellow-500 shrink-0 mt-0.5" />
-            <p className="text-xs text-yellow-500/80">
+          <div className="flex items-start gap-3 rounded-lg border border-warning/20 bg-warning/5 px-3 py-2.5">
+            <AlertTriangle className="size-4 text-warning shrink-0 mt-0.5" />
+            <p className="text-xs text-warning">
               Your API token grants access to all connected FileMaker data. Keep it secret — treat it like a password.
             </p>
           </div>
@@ -217,13 +217,13 @@ export function ConfigDialog() {
             </div>
           ) : isError ? (
             error?.code === 'CONFIG_ERROR' ? (
-              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 space-y-2">
-                <div className="flex items-center gap-2 text-amber-400">
+              <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 space-y-2">
+                <div className="flex items-center gap-2 text-warning">
                   <AlertTriangle className="size-4 shrink-0" />
                   <span className="text-sm font-semibold">Server configuration required</span>
                 </div>
-                <p className="text-xs text-amber-300/80">
-                  The <code className="font-mono bg-amber-500/10 px-1 rounded">NEXT_PUBLIC_APP_URL</code> environment variable
+                <p className="text-xs text-warning">
+                  The <code className="font-mono bg-warning/10 px-1 rounded">NEXT_PUBLIC_APP_URL</code> environment variable
                   is not set on this deployment. MCP endpoint URLs cannot be generated without it.
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -232,7 +232,7 @@ export function ConfigDialog() {
                 </p>
               </div>
             ) : (
-              <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-400">
+              <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
                 Failed to generate configuration. Make sure the server has an active branch.
               </div>
             )
@@ -242,10 +242,10 @@ export function ConfigDialog() {
               <div className="space-y-3 rounded-xl border p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Key className="size-4 text-amber-400" />
+                    <Key className="size-4 text-warning" />
                     <span className="text-sm font-semibold text-foreground">API Token</span>
                     {apiKeyMeta ? (
-                      <Badge className="bg-green-500/15 text-green-400 border-green-500/20 text-xs">Active</Badge>
+                      <Badge className="bg-success/15 text-success border-success/20 text-xs">Active</Badge>
                     ) : (
                       <Badge variant="outline" className="text-xs">No token</Badge>
                     )}
@@ -255,7 +255,7 @@ export function ConfigDialog() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-red-400 hover:text-red-300 hover:bg-red-500/10 gap-1.5 text-xs h-7"
+                        className="text-destructive hover:text-destructive/80 hover:bg-destructive/10 gap-1.5 text-xs h-7"
                         onClick={() => setRevokeOpen(true)}
                         disabled={revokeKeyMutation.isPending}
                       >
@@ -265,7 +265,7 @@ export function ConfigDialog() {
                     )}
                     <Button
                       size="sm"
-                      className="gap-1.5 text-xs h-7 bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30"
+                      className="gap-1.5 text-xs h-7 bg-warning/20 text-warning border border-warning/30 hover:bg-warning/30"
                       onClick={() => generateKeyMutation.mutate()}
                       disabled={generateKeyMutation.isPending}
                     >
@@ -292,7 +292,7 @@ export function ConfigDialog() {
 
                 {newApiKey && (
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-xs text-amber-400">
+                    <div className="flex items-center gap-2 text-xs text-warning">
                       <Info className="size-3.5" />
                       <span>Copy this token now. It will not be shown again.</span>
                     </div>
@@ -312,19 +312,19 @@ export function ConfigDialog() {
               {/* ── CONFIG TABS ── */}
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="size-4 text-blue-400" />
+                  <ShieldCheck className="size-4 text-info" />
                   <span className="text-sm font-semibold text-foreground">Client Configuration</span>
                 </div>
 
                 {!config?.hasApiKey && (
-                  <div className="flex items-center gap-2 rounded-lg bg-blue-500/10 border border-blue-500/20 px-3 py-2 text-xs text-blue-300">
+                  <div className="flex items-center gap-2 rounded-lg bg-info/10 border border-info/20 px-3 py-2 text-xs text-info">
                     <Info className="size-3.5 shrink-0" />
                     Generate a token above, then replace <code className="font-mono">&lt;your-api-key&gt;</code> in the configs below.
                   </div>
                 )}
 
                 {config?.corsConfig?.browserClientsBlocked && (
-                  <div className="flex items-start gap-2 rounded-lg bg-amber-500/10 border border-amber-500/20 px-3 py-2 text-xs text-amber-300">
+                  <div className="flex items-start gap-2 rounded-lg bg-warning/10 border border-warning/20 px-3 py-2 text-xs text-warning">
                     <AlertTriangle className="size-3.5 shrink-0 mt-0.5" />
                     <span>
                       Browser-based MCP clients (e.g. claude.ai) are blocked in production.
@@ -371,7 +371,7 @@ export function ConfigDialog() {
                     />
                     <div className="bg-muted rounded-lg border px-3 py-2 text-xs text-muted-foreground">
                       <span className="text-foreground/80 font-medium">Endpoint: </span>
-                      <code className="font-mono text-blue-400">{endpointUrl}</code>
+                      <code className="font-mono text-info">{endpointUrl}</code>
                     </div>
                   </TabsContent>
 
@@ -382,14 +382,14 @@ export function ConfigDialog() {
                         <p className="font-medium text-foreground">Claude Desktop · Claude.ai</p>
                         {config && (
                           config.sseAvailable
-                            ? <Badge className="bg-green-500/15 text-green-400 border-green-500/20 text-[10px]">Available</Badge>
-                            : <Badge variant="outline" className="text-[10px] text-amber-400 border-amber-500/30 bg-amber-500/10">Requires REDIS_URL</Badge>
+                            ? <Badge className="bg-success/15 text-success border-success/20 text-[10px]">Available</Badge>
+                            : <Badge variant="outline" className="text-[10px] text-warning border-warning/30 bg-warning/10">Requires REDIS_URL</Badge>
                         )}
                       </div>
                       <p>Server-Sent Events transport. Requires <code className="font-mono">REDIS_URL</code> configured on the server.</p>
                     </div>
                     {config && !config.sseAvailable && (
-                      <div className="flex items-center gap-2 rounded-lg bg-amber-500/10 border border-amber-500/20 px-3 py-2 text-xs text-amber-300">
+                      <div className="flex items-center gap-2 rounded-lg bg-warning/10 border border-warning/20 px-3 py-2 text-xs text-warning">
                         <AlertTriangle className="size-3.5 shrink-0" />
                         SSE is not active on this server. Use <strong>Streamable HTTP</strong> or <strong>mcp-remote</strong> instead, or set <code className="font-mono">REDIS_URL</code> to enable SSE.
                       </div>
@@ -430,7 +430,7 @@ export function ConfigDialog() {
                   <div className="divide-y rounded-lg border overflow-hidden">
                     {(config?.tools ?? []).slice(0, 10).map((tool) => (
                       <div key={tool.name} className="flex items-start gap-3 px-3 py-2.5 hover:bg-muted/50 transition-colors">
-                        <code className="text-xs text-blue-400 font-mono whitespace-nowrap pt-0.5">{tool.name}</code>
+                        <code className="text-xs text-info font-mono whitespace-nowrap pt-0.5">{tool.name}</code>
                         <p className="text-xs text-muted-foreground leading-relaxed">{tool.description}</p>
                       </div>
                     ))}

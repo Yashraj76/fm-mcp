@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHeader } from '@/components/page-header'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAppStore } from '@/lib/store'
 import { api } from '@/lib/utils/api-client'
@@ -125,19 +126,17 @@ export function ServersPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">MCP Servers</h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Manage your MCP servers for FileMaker database connections
-          </p>
-        </div>
-        <Button onClick={() => setShowServerDialog(true)} size="sm">
-          <Plus className="size-4" />
-          New Server
-        </Button>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="MCP Servers"
+        description="Manage your MCP servers for FileMaker database connections"
+        actions={
+          <Button onClick={() => setShowServerDialog(true)} size="sm">
+            <Plus className="size-4" />
+            New Server
+          </Button>
+        }
+      />
 
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -293,7 +292,7 @@ export function ServersPage() {
                 if (serverToDelete) deleteMutation.mutate(serverToDelete.id)
                 setServerToDelete(null)
               }}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              variant="destructive"
             >
               Delete
             </AlertDialogAction>

@@ -94,16 +94,16 @@ function getStepStates(
 // ─── Operation labels ──────────────────────────────────────────────────────
 
 const OP_META: Record<string, { label: string; color: string }> = {
-  find:          { label: 'Find',        color: 'text-blue-400 bg-blue-500/10 border-blue-500/20' },
-  create:        { label: 'Create',      color: 'text-green-400 bg-green-500/10 border-green-500/20' },
-  update:        { label: 'Update',      color: 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20' },
-  delete:        { label: 'Delete',      color: 'text-red-400 bg-red-500/10 border-red-500/20' },
-  list:          { label: 'List',        color: 'text-blue-400 bg-blue-500/10 border-blue-500/20' },
-  get:           { label: 'Get',         color: 'text-blue-400 bg-blue-500/10 border-blue-500/20' },
-  script:        { label: 'Script',      color: 'text-purple-400 bg-purple-500/10 border-purple-500/20' },
-  'odata-filter':{ label: 'OData Filter',color: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20' },
-  'odata-batch': { label: 'OData Batch', color: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20' },
-  'multi-step':  { label: 'Multi-Step',  color: 'text-orange-400 bg-orange-500/10 border-orange-500/20' },
+  find:          { label: 'Find',        color: 'text-info bg-info/10 border-info/20' },
+  create:        { label: 'Create',      color: 'text-success bg-success/10 border-success/20' },
+  update:        { label: 'Update',      color: 'text-warning bg-warning/10 border-warning/20' },
+  delete:        { label: 'Delete',      color: 'text-destructive bg-destructive/10 border-destructive/20' },
+  list:          { label: 'List',        color: 'text-info bg-info/10 border-info/20' },
+  get:           { label: 'Get',         color: 'text-info bg-info/10 border-info/20' },
+  script:        { label: 'Script',      color: 'text-highlight bg-highlight/10 border-highlight/20' },
+  'odata-filter':{ label: 'OData Filter',color: 'text-highlight bg-highlight/10 border-highlight/20' },
+  'odata-batch': { label: 'OData Batch', color: 'text-highlight bg-highlight/10 border-highlight/20' },
+  'multi-step':  { label: 'Multi-Step',  color: 'text-warning bg-warning/10 border-warning/20' },
   custom:        { label: 'Custom',      color: 'text-muted-foreground bg-muted border-border' },
 }
 
@@ -142,9 +142,9 @@ function StepIndicator({ states }: { states: StepState[] }) {
             <div className="flex flex-col items-center gap-1 flex-shrink-0">
               <div className={cn(
                 'size-6 rounded-full flex items-center justify-center border transition-all',
-                state === 'done'    && 'bg-indigo-500/20 border-indigo-500/40 text-indigo-400',
-                state === 'active'  && 'bg-indigo-500/30 border-indigo-500 text-indigo-300 shadow-sm shadow-indigo-500/20',
-                state === 'failed'  && 'bg-red-500/20 border-red-500/40 text-red-400',
+                state === 'done'    && 'bg-highlight/20 border-highlight/40 text-highlight',
+                state === 'active'  && 'bg-highlight/30 border-highlight text-highlight shadow-sm shadow-highlight/20',
+                state === 'failed'  && 'bg-destructive/20 border-destructive/40 text-destructive',
                 state === 'pending' && 'bg-muted/30 border-border/50 text-muted-foreground/40',
               )}>
                 {state === 'done'   && <CheckCircle2 className="size-3.5" />}
@@ -153,10 +153,11 @@ function StepIndicator({ states }: { states: StepState[] }) {
                 {state === 'pending'&& <Circle className="size-3 fill-current opacity-30" />}
               </div>
               <span className={cn(
+                'hidden sm:block',
                 'text-[9px] font-medium whitespace-nowrap leading-none',
-                state === 'done'   && 'text-indigo-400/80',
-                state === 'active' && 'text-indigo-300',
-                state === 'failed' && 'text-red-400',
+                state === 'done'   && 'text-highlight',
+                state === 'active' && 'text-highlight',
+                state === 'failed' && 'text-destructive',
                 state === 'pending'&& 'text-muted-foreground/40',
               )}>
                 {step.label}
@@ -165,7 +166,7 @@ function StepIndicator({ states }: { states: StepState[] }) {
             {i < PIPELINE.length - 1 && (
               <div className={cn(
                 'flex-1 h-px mx-1 transition-all',
-                states[i] === 'done' ? 'bg-indigo-500/30' : 'bg-border/30',
+                states[i] === 'done' ? 'bg-highlight/30' : 'bg-border/30',
               )} />
             )}
           </div>
@@ -421,10 +422,10 @@ export function AutoGeneratePreviewDialog({ open, onOpenChange, serverId, branch
         onOpenChange(val)
       }}
     >
-      <DialogContent className="sm:max-w-[700px] shadow-2xl p-0 flex flex-col" style={{ maxHeight: '85vh', height: '85vh' }}>
+      <DialogContent size="lg" className="flex h-[85dvh] flex-col overflow-hidden p-0">
         <DialogHeader className="p-6 pb-4 border-b shrink-0">
-          <DialogTitle className="flex items-center gap-2">
-            <Brain className="size-5 text-indigo-400" />
+          <DialogTitle>
+            <Brain className="text-highlight" />
             Auto-Generate Tools
           </DialogTitle>
         </DialogHeader>
@@ -439,8 +440,8 @@ export function AutoGeneratePreviewDialog({ open, onOpenChange, serverId, branch
             <div className="p-8 space-y-6 overflow-y-auto flex-1">
               <div className="flex flex-col items-center justify-center py-4 text-center space-y-5">
                 <div className="relative">
-                  <div className="absolute inset-0 bg-indigo-500/20 blur-xl rounded-full" />
-                  <Loader2 className="size-10 animate-spin text-indigo-400 relative z-10" />
+                  <div className="absolute inset-0 bg-highlight/20 blur-xl rounded-full" />
+                  <Loader2 className="size-10 animate-spin text-highlight relative z-10" />
                 </div>
 
                 <div className="w-full max-w-sm space-y-1.5">
@@ -450,7 +451,7 @@ export function AutoGeneratePreviewDialog({ open, onOpenChange, serverId, branch
                   </div>
                   <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
                     <div
-                      className="bg-indigo-500 h-1.5 rounded-full transition-all duration-700 ease-out"
+                      className="bg-highlight h-1.5 rounded-full transition-all duration-700 ease-out"
                       style={{ width: `${Math.max(3, progress)}%` }}
                     />
                   </div>
@@ -487,7 +488,7 @@ export function AutoGeneratePreviewDialog({ open, onOpenChange, serverId, branch
                       generateMutation.mutate(conn.id)
                     }}
                     disabled={generateMutation.isPending}
-                    className="w-full text-left p-4 rounded-xl border border-border hover:border-indigo-500/50 hover:bg-indigo-500/5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full text-left p-4 rounded-xl border border-border hover:border-highlight/50 hover:bg-highlight/5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <div className="flex items-start gap-3">
                       <Database className="size-4 text-muted-foreground mt-0.5 shrink-0" />
@@ -513,9 +514,9 @@ export function AutoGeneratePreviewDialog({ open, onOpenChange, serverId, branch
                 )}
               </div>
               {hint && (
-                <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-left max-w-sm">
-                  <hint.icon className="size-3.5 text-amber-400 mt-0.5 shrink-0" />
-                  <p className="text-xs text-amber-300">{hint.text}</p>
+                <div className="flex items-start gap-2.5 rounded-lg border border-warning/20 bg-warning/10 px-4 py-3 text-left max-w-sm">
+                  <hint.icon className="size-3.5 text-warning mt-0.5 shrink-0" />
+                  <p className="text-xs text-warning">{hint.text}</p>
                 </div>
               )}
               <Button
@@ -537,7 +538,7 @@ export function AutoGeneratePreviewDialog({ open, onOpenChange, serverId, branch
           {/* ── Saving ────────────────────────────────────────────────────── */}
           {uiStep === 'saving' && (
             <div className="flex flex-col items-center justify-center flex-1 gap-4">
-              <Loader2 className="size-8 animate-spin text-indigo-400" />
+              <Loader2 className="size-8 animate-spin text-highlight" />
               <p className="text-sm text-muted-foreground">Saving {selectedIndices.size} tools…</p>
             </div>
           )}
@@ -551,7 +552,6 @@ export function AutoGeneratePreviewDialog({ open, onOpenChange, serverId, branch
                     id="select-all"
                     checked={selectedIndices.size === tools.length && tools.length > 0}
                     onCheckedChange={toggleAll}
-                    className="border-white/20 data-[state=checked]:bg-indigo-500 data-[state=checked]:border-indigo-500"
                   />
                   <label htmlFor="select-all" className="text-sm font-medium cursor-pointer">
                     Select All ({selectedIndices.size} of {tools.length})
@@ -576,7 +576,7 @@ export function AutoGeneratePreviewDialog({ open, onOpenChange, serverId, branch
                         className={cn(
                           'flex items-start gap-3.5 p-4 rounded-xl border transition-all cursor-pointer',
                           isSelected
-                            ? 'bg-indigo-500/10 border-indigo-500/30 shadow-sm shadow-indigo-500/5'
+                            ? 'bg-highlight/10 border-highlight/30 shadow-sm shadow-highlight/5'
                             : 'bg-muted/20 border-border/50 hover:bg-muted/40',
                         )}
                         onClick={() => toggleSelection(idx)}
@@ -584,12 +584,12 @@ export function AutoGeneratePreviewDialog({ open, onOpenChange, serverId, branch
                         <Checkbox
                           checked={isSelected}
                           onCheckedChange={() => toggleSelection(idx)}
-                          className="mt-1 border-white/20 data-[state=checked]:bg-indigo-500 data-[state=checked]:border-indigo-500"
+                          className="mt-1"
                         />
                         <div className="flex-1 min-w-0 space-y-1.5">
                           {/* Name + operation */}
                           <div className="flex items-center gap-2 flex-wrap">
-                            <Wrench className={cn('size-3.5 shrink-0', isSelected ? 'text-indigo-400' : 'text-muted-foreground')} />
+                            <Wrench className={cn('size-3.5 shrink-0', isSelected ? 'text-highlight' : 'text-muted-foreground')} />
                             <span className={cn('text-sm font-semibold', isSelected ? 'text-foreground' : 'text-muted-foreground')}>
                               {tool.name}
                             </span>
@@ -642,7 +642,7 @@ export function AutoGeneratePreviewDialog({ open, onOpenChange, serverId, branch
           </Button>
           {uiStep === 'preview' && (
             <Button
-              className="bg-indigo-600 hover:bg-indigo-500 text-white min-w-[120px]"
+              className="min-w-[120px]"
               disabled={selectedIndices.size === 0}
               onClick={handleSave}
             >

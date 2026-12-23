@@ -92,10 +92,10 @@ export function BranchDialog() {
 
   return (
     <Dialog open={showBranchDialog} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent size="sm">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <GitBranch className="size-5 text-primary" />
+          <DialogTitle>
+            <GitBranch />
             Create New Branch
           </DialogTitle>
           <DialogDescription>

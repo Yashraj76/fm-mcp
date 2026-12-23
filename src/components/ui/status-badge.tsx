@@ -3,29 +3,29 @@ import { cn } from '@/lib/utils'
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
   // Server lifecycle
-  draft:       { label: 'Draft',       className: 'bg-blue-500/15 text-blue-500 border-blue-500/20' },
-  staging:     { label: 'Staging',     className: 'bg-yellow-500/15 text-yellow-500 border-yellow-500/20' },
-  deployed:    { label: 'Deployed',    className: 'bg-green-500/15 text-green-500 border-green-500/20' },
-  error:       { label: 'Error',       className: 'bg-red-500/15 text-red-500 border-red-500/20' },
+  draft:       { label: 'Draft',       className: 'bg-info/15 text-info border-info/20' },
+  staging:     { label: 'Staging',     className: 'bg-warning/15 text-warning border-warning/20' },
+  deployed:    { label: 'Deployed',    className: 'bg-success/15 text-success border-success/20' },
+  error:       { label: 'Error',       className: 'bg-destructive/15 text-destructive border-destructive/20' },
 
   // Branch lifecycle
-  active:      { label: 'Active',      className: 'bg-green-500/15 text-green-500 border-green-500/20' },
+  active:      { label: 'Active',      className: 'bg-success/15 text-success border-success/20' },
   merged:      { label: 'Merged',      className: 'bg-muted text-muted-foreground border-border' },
-  archived:    { label: 'Archived',    className: 'bg-orange-500/15 text-orange-500 border-orange-500/20' },
-  deleted:     { label: 'Deleted',     className: 'bg-red-500/15 text-red-500 border-red-500/20' },
+  archived:    { label: 'Archived',    className: 'bg-warning/15 text-warning border-warning/20' },
+  deleted:     { label: 'Deleted',     className: 'bg-destructive/15 text-destructive border-destructive/20' },
 
   // Deployment lifecycle
-  pending:     { label: 'Pending',     className: 'bg-yellow-500/15 text-yellow-500 border-yellow-500/20' },
-  deploying:   { label: 'Deploying',   className: 'bg-blue-500/15 text-blue-500 border-blue-500/20' },
+  pending:     { label: 'Pending',     className: 'bg-warning/15 text-warning border-warning/20' },
+  deploying:   { label: 'Deploying',   className: 'bg-info/15 text-info border-info/20' },
   superseded:  { label: 'Superseded',  className: 'bg-muted text-muted-foreground border-border' },
-  rolled_back: { label: 'Rolled Back', className: 'bg-orange-500/15 text-orange-500 border-orange-500/20' },
-  failed:      { label: 'Failed',      className: 'bg-red-500/15 text-red-500 border-red-500/20' },
+  rolled_back: { label: 'Rolled Back', className: 'bg-warning/15 text-warning border-warning/20' },
+  failed:      { label: 'Failed',      className: 'bg-destructive/15 text-destructive border-destructive/20' },
 
   // Connection / MCP health
-  connected:      { label: 'Connected',    className: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/20' },
+  connected:      { label: 'Connected',    className: 'bg-success/15 text-success border-success/20' },
   disconnected:   { label: 'Disconnected', className: 'bg-muted text-muted-foreground border-border' },
-  auth_failed:    { label: 'Auth Failed',  className: 'bg-amber-500/15 text-amber-500 border-amber-500/20' },
-  schema_missing: { label: 'No Schema',    className: 'bg-sky-500/15 text-sky-500 border-sky-500/20' },
+  auth_failed:    { label: 'Auth Failed',  className: 'bg-warning/15 text-warning border-warning/20' },
+  schema_missing: { label: 'No Schema',    className: 'bg-info/15 text-info border-info/20' },
 }
 
 interface StatusBadgeProps {

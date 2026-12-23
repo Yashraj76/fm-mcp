@@ -111,10 +111,10 @@ export function ServerConnectionDialog({ isOpen, onClose, onSaved, existingServe
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-lg font-semibold">
-            <Server className="w-5 h-5 text-blue-400" />
+          <DialogTitle>
+            <Server />
             {isEditing ? 'Edit FM Server' : 'Add FM Server'}
           </DialogTitle>
           <p className="text-sm text-muted-foreground mt-1">
@@ -139,7 +139,7 @@ export function ServerConnectionDialog({ isOpen, onClose, onSaved, existingServe
               <Label className="text-xs">Host / IP *</Label>
               <Input
                 id="sc-host"
-                placeholder="192.168.1.100 or fm.example.com"
+                placeholder="fm.example.com"
                 value={form.host}
                 onChange={(e) => set('host', e.target.value)}
                 className="h-9"
@@ -199,7 +199,7 @@ export function ServerConnectionDialog({ isOpen, onClose, onSaved, existingServe
           </div>
 
           {error && (
-            <div className="flex items-center gap-2 text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+            <div className="flex items-center gap-2 text-destructive text-sm bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2">
               <XCircle className="w-4 h-4 shrink-0" />
               {error}
             </div>
@@ -208,8 +208,8 @@ export function ServerConnectionDialog({ isOpen, onClose, onSaved, existingServe
           {testResult && (
             <div className={`flex items-center gap-2 text-sm rounded-lg px-3 py-2 border ${
               testResult.ok
-                ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
-                : 'text-red-400 bg-red-500/10 border-red-500/20'
+                ? 'text-success bg-success/10 border-success/20'
+                : 'text-destructive bg-destructive/10 border-destructive/20'
             }`}>
               {testResult.ok ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
               {testResult.msg}
@@ -218,7 +218,7 @@ export function ServerConnectionDialog({ isOpen, onClose, onSaved, existingServe
         </div>
 
         <DialogFooter className="gap-2">
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
           {!isEditing && (
@@ -226,7 +226,6 @@ export function ServerConnectionDialog({ isOpen, onClose, onSaved, existingServe
               variant="outline"
               onClick={handleTest}
               disabled={testing || saving}
-              className="border-blue-500/30 text-blue-400 hover:bg-blue-500/10"
             >
               {testing && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               Test & Save
@@ -235,7 +234,6 @@ export function ServerConnectionDialog({ isOpen, onClose, onSaved, existingServe
           <Button
             onClick={handleSave}
             disabled={saving || testing}
-            className="bg-blue-600 hover:bg-blue-700"
           >
             {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
             {isEditing ? 'Update Server' : 'Save Server'}

@@ -80,7 +80,7 @@ export function FieldMapper({ layoutFields, value, onChange }: FieldMapperProps)
               className="font-mono text-xs"
               aria-label="FileMaker field name"
             />
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-red-400 hover:text-red-500" onClick={() => removeEntry(entry.id)} aria-label="Remove mapping">
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive/80" onClick={() => removeEntry(entry.id)} aria-label="Remove mapping">
               <Trash2 className="size-3" />
             </Button>
           </div>

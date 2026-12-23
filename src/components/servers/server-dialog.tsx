@@ -137,7 +137,7 @@ export function ServerDialog() {
 
   return (
     <Dialog open={showServerDialog} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{isEditing ? 'Edit Server' : 'Create New Server'}</DialogTitle>
           <DialogDescription>

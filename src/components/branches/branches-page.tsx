@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHeader } from '@/components/page-header'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/utils/api-client'
@@ -136,10 +137,10 @@ function LogTimelineItem({ log, isExpanded, onToggle, logDetail, isLoadingDetail
   const isWarning = log.action.toLowerCase().includes('warn') || log.action.toLowerCase().includes('suggest')
   
   const statusColor = isError 
-    ? 'border-red-500/20 bg-red-500/10 text-red-500' 
+    ? 'border-destructive/20 bg-destructive/10 text-destructive' 
     : isWarning 
-      ? 'border-amber-500/20 bg-amber-500/10 text-amber-500' 
-      : 'border-emerald-500/20 bg-emerald-500/10 text-emerald-500'
+      ? 'border-warning/20 bg-warning/10 text-warning' 
+      : 'border-success/20 bg-success/10 text-success'
 
   let Icon = Activity
   if (log.entityType === 'branch') Icon = GitBranch
@@ -166,13 +167,13 @@ function LogTimelineItem({ log, isExpanded, onToggle, logDetail, isLoadingDetail
                   {log.action.replace(/_/g, ' ')}
                 </span>
               </div>
-              <span className="text-xs text-neutral-400 flex items-center gap-1 shrink-0">
+              <span className="text-xs text-muted-foreground flex items-center gap-1 shrink-0">
                 <Clock className="size-3" />
                 {formatDistanceToNow(new Date(log.createdAt), { addSuffix: true })}
               </span>
             </div>
 
-            <p className="text-xs text-neutral-500 mt-1 font-mono">
+            <p className="text-xs text-muted-foreground mt-1 font-mono">
               Entity ID: {log.entityId} {log.branchId ? `· Branch: ${log.branchId}` : ''}
             </p>
 
@@ -206,15 +207,15 @@ function LogTimelineItem({ log, isExpanded, onToggle, logDetail, isLoadingDetail
                   <>
                     {logDetail.meta && Object.keys(logDetail.meta).length > 0 && (
                       <div className="bg-muted/50 border rounded-lg p-3 space-y-1.5">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 flex items-center gap-1">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
                           <FileText className="size-3" />
                           Metadata Context
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                           {Object.entries(logDetail.meta).map(([key, val]) => (
                             <div key={key} className="flex flex-col p-1.5 rounded bg-muted/30">
-                              <span className="text-neutral-500 font-mono text-[10px]">{key}</span>
-                              <span className="text-neutral-300 font-medium truncate">
+                              <span className="text-muted-foreground font-mono text-[10px]">{key}</span>
+                              <span className="text-foreground font-medium truncate">
                                 {typeof val === 'object' ? JSON.stringify(val) : String(val)}
                               </span>
                             </div>
@@ -225,7 +226,7 @@ function LogTimelineItem({ log, isExpanded, onToggle, logDetail, isLoadingDetail
 
                     {logDetail.diff ? (
                       <div className="space-y-2">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 flex items-center gap-1">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
                           <Activity className="size-3" />
                           Changes & Modifications
                         </div>
@@ -242,7 +243,7 @@ function LogTimelineItem({ log, isExpanded, onToggle, logDetail, isLoadingDetail
                                     {typeof values.before === 'object' ? JSON.stringify(values.before, null, 2) : String(values.before)}
                                   </pre>
                                 </div>
-                                <div className="p-2 bg-emerald-500/5 text-emerald-600">
+                                <div className="p-2 bg-success/5 text-success">
                                   <div className="text-[9px] uppercase tracking-wider opacity-70 mb-1 font-sans font-bold">After</div>
                                   <pre className="whitespace-pre-wrap break-all text-[11px]">
                                     {typeof values.after === 'object' ? JSON.stringify(values.after, null, 2) : String(values.after)}
@@ -255,7 +256,7 @@ function LogTimelineItem({ log, isExpanded, onToggle, logDetail, isLoadingDetail
                       </div>
                     ) : logDetail.after ? (
                       <div className="space-y-2">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 flex items-center gap-1">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
                           <FileText className="size-3" />
                           Snapshot Data
                         </div>
@@ -266,7 +267,7 @@ function LogTimelineItem({ log, isExpanded, onToggle, logDetail, isLoadingDetail
                     ) : null}
                   </>
                 ) : (
-                  <p className="text-xs text-neutral-500">Failed to load log details</p>
+                  <p className="text-xs text-muted-foreground">Failed to load log details</p>
                 )}
               </div>
             )}
@@ -429,13 +430,8 @@ export function BranchesPage() {
   // No server selected - show server selector
   if (!currentServerId) {
     return (
-      <div className="p-6 space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Branch Management</h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Select a server to manage its branches
-          </p>
-        </div>
+      <div className="space-y-6">
+        <PageHeader title="Branch Management" description="Select a server to manage its branches" />
         {isLoadingServers ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-20 w-full" />)}
@@ -490,7 +486,7 @@ export function BranchesPage() {
 
   if (isLoading) {
     return (
-      <div className="p-6 space-y-4">
+      <div className="space-y-4">
         <div className="flex items-center justify-between">
           <Skeleton className="h-8 w-48" />
           <Skeleton className="h-8 w-32" />
@@ -503,13 +499,8 @@ export function BranchesPage() {
 
   if (isError) {
     return (
-      <div className="p-6 space-y-4">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" aria-label="Back to Server List" onClick={() => { setCurrentServer(null) }}>
-            <ArrowLeft className="size-4" />
-          </Button>
-          <h1 className="text-2xl font-bold tracking-tight">Branch Management</h1>
-        </div>
+      <div className="space-y-4">
+        <PageHeader title="Branch Management" back={{ label: 'Back to Server List', onClick: () => setCurrentServer(null) }} />
         <Card className="border-destructive/30 bg-destructive/5">
           <CardContent className="p-6 text-center">
             <p className="text-sm text-destructive font-medium">Failed to load branches</p>
@@ -524,29 +515,18 @@ export function BranchesPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" aria-label="Back to Server List" onClick={() => { setCurrentServer(null) }}>
-            <ArrowLeft className="size-4" />
-          </Button>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Branch Management</h1>
-            {server && (
-              <p className="text-muted-foreground text-sm mt-0.5">
-                Server: <span className="font-medium text-foreground">{server.name}</span> — {branches.length} {branches.length === 1 ? 'branch' : 'branches'}
-              </p>
-            )}
-          </div>
-        </div>
-        {branchTab === 'branches' && (
+    <div className="space-y-6">
+      <PageHeader
+        title="Branch Management"
+        description={server && <>Server: <span className="font-medium text-foreground">{server.name}</span> · {branches.length} {branches.length === 1 ? 'branch' : 'branches'}</>}
+        back={{ label: 'Back to Server List', onClick: () => setCurrentServer(null) }}
+        actions={branchTab === 'branches' && (
           <Button size="sm" onClick={() => setShowBranchDialog(true)}>
             <Plus className="size-4" />
             New Branch
           </Button>
         )}
-      </div>
+      />
 
       {/* Tabs Selector */}
       <div className="flex border-b pb-px">
@@ -587,7 +567,7 @@ export function BranchesPage() {
               <CardHeader className="pb-0">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Star className="size-4 text-yellow-500" />
+                    <Star className="size-4 text-warning" />
                     <CardTitle className="text-sm font-medium">Default Branch</CardTitle>
                   </div>
                   <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
@@ -714,7 +694,7 @@ export function BranchesPage() {
                               </SelectContent>
                             </Select>
                             {branch.connectionOverrideId && (
-                              <span className="text-[10px] text-amber-500 font-medium">override active</span>
+                              <span className="text-[10px] text-warning font-medium">override active</span>
                             )}
                           </div>
                         </div>
@@ -773,7 +753,7 @@ export function BranchesPage() {
                                   <AlertDialogCancel autoFocus>Cancel</AlertDialogCancel>
                                   <AlertDialogAction
                                     onClick={() => deleteMutation.mutate(branch.id)}
-                                    className="bg-destructive text-white hover:bg-destructive/90"
+                                    variant="destructive"
                                   >
                                     Delete
                                   </AlertDialogAction>
@@ -855,7 +835,7 @@ export function BranchesPage() {
 
       {/* Merge preview dialog — shows the diff against main + changelog input */}
       <Dialog open={!!mergeTarget} onOpenChange={(open) => { if (!open && !mergeMutation.isPending) { setMergeTarget(null); setMergeConflicts(null) } }}>
-        <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <GitMerge className="size-4" />
@@ -876,13 +856,13 @@ export function BranchesPage() {
           ) : mergeDiff ? (
             <div className="space-y-3 py-1">
               <div className="flex items-center gap-2 flex-wrap text-xs">
-                <Badge variant="outline" className="bg-green-500/10 text-green-500 border-green-500/20">
+                <Badge variant="outline" className="bg-success/10 text-success border-success/20">
                   +{mergeDiff.summary.added} added
                 </Badge>
-                <Badge variant="outline" className="bg-yellow-500/10 text-yellow-500 border-yellow-500/20">
+                <Badge variant="outline" className="bg-warning/10 text-warning border-warning/20">
                   ~{mergeDiff.summary.modified} modified
                 </Badge>
-                <Badge variant="outline" className="bg-red-500/10 text-red-500 border-red-500/20">
+                <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/20">
                   −{mergeDiff.summary.deleted} deleted
                 </Badge>
                 <Badge variant="outline" className="text-muted-foreground">
@@ -898,13 +878,13 @@ export function BranchesPage() {
                 <div className="space-y-1.5 max-h-48 overflow-y-auto rounded-md border p-2">
                   {mergeDiff.added.map((e) => (
                     <div key={`a-${e.toolId}`} className="flex items-center gap-2 text-xs">
-                      <span className="text-green-500 font-mono w-3 shrink-0">+</span>
+                      <span className="text-success font-mono w-3 shrink-0">+</span>
                       <span className="truncate">{e.name}</span>
                     </div>
                   ))}
                   {mergeDiff.modified.map((e) => (
                     <div key={`m-${e.toolId}`} className="flex items-center gap-2 text-xs">
-                      <span className="text-yellow-500 font-mono w-3 shrink-0">~</span>
+                      <span className="text-warning font-mono w-3 shrink-0">~</span>
                       <span className="truncate">{e.name}</span>
                       {e.overrides.length > 0 && (
                         <span className="text-muted-foreground truncate">({e.overrides.join(', ')})</span>
@@ -913,7 +893,7 @@ export function BranchesPage() {
                   ))}
                   {mergeDiff.deleted.map((e) => (
                     <div key={`d-${e.toolId}`} className="flex items-center gap-2 text-xs">
-                      <span className="text-red-500 font-mono w-3 shrink-0">−</span>
+                      <span className="text-destructive font-mono w-3 shrink-0">−</span>
                       <span className="truncate line-through">{e.name}</span>
                     </div>
                   ))}
