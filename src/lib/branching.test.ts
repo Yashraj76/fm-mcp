@@ -242,6 +242,34 @@ async function testGetEffectiveTools() {
     console.log('  ✓ Re-added soft-deleted tool is visible on feature branch (OR clause present, deletedAt bypassed)')
   }
 
+  // 6b. Tool created on main (action='added') then deleted: must NOT be served.
+  //     createToolWithBranch marks every new tool 'added', so the re-add bypass
+  //     from test 6 has to be limited to non-default branches. The mock applies
+  //     the query's OR clause to the rows the way the DB would.
+  {
+    const rows = [
+      { ...branchTool({ id: 'bt-live', action: 'added', toolName: 'live_tool' }), branch: MAIN_BRANCH },
+      { ...branchTool({ id: 'bt-gone', action: 'added', toolName: 'deleted_tool', toolDeletedAt: new Date() }), branch: MAIN_BRANCH },
+      { ...branchTool({ id: 'bt-feat', branchId: FEAT_BRANCH.id, action: 'added', toolName: 'readded_tool', toolDeletedAt: new Date() }), branch: FEAT_BRANCH },
+    ]
+    mockPrismaMethod('branchTool', 'findMany', (opts: any) => Promise.resolve(
+      rows.filter((r) =>
+        r.branchId === opts.where.branchId &&
+        opts.where.OR.some((c: any) =>
+          (c.action === undefined || c.action === r.action) &&
+          (c.branch === undefined || c.branch.isDefault === r.branch.isDefault) &&
+          (c.tool === undefined || c.tool.deletedAt === r.tool.deletedAt)
+        )
+      )
+    ))
+
+    const mainTools = await getEffectiveTools(MAIN_BRANCH.id)
+    assert.deepStrictEqual(mainTools.map((t) => t.name), ['live_tool'], 'Deleted tool must not be served on main')
+    const featTools = await getEffectiveTools(FEAT_BRANCH.id)
+    assert.deepStrictEqual(featTools.map((t) => t.name), ['readded_tool'], 'Re-added tool must stay visible on a feature branch')
+    console.log('  ✓ Tool added on main then deleted is not served; feature-branch re-add still works')
+  }
+
   // 7. Post-merge: after deletedAt is cleared the tool is visible as inherited on main
   //    After merge, the merge route sets deletedAt=null and the BranchTool on main
   //    gets action='inherited'. getEffectiveTools should include it via the

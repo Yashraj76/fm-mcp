@@ -135,11 +135,13 @@ export async function getEffectiveTools(branchId: string) {
     where: {
       branchId,
       action: { not: 'deleted' },
-      // Tools with action='added' were explicitly re-added to this branch — include them
-      // even if Tool.deletedAt is set (the delete will be cleared when the branch is merged).
-      // Inherited and modified tools are only shown when the base Tool is not soft-deleted.
+      // On a feature branch, action='added' means the tool belongs to this branch — include
+      // it even if Tool.deletedAt is set (the delete will be cleared when the branch is merged).
+      // This must not apply to the default branch: every tool created there is also 'added',
+      // so soft-deleted tools would stay live on the MCP endpoint.
+      // All other tools are only shown when the base Tool is not soft-deleted.
       OR: [
-        { action: 'added' },
+        { action: 'added', branch: { isDefault: false } },
         { tool: { deletedAt: null } },
       ],
     },
