@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getUserFromRequest } from './get-user';
+import { isCrossSiteMutation } from './request-guards';
 
 export type AuthedHandler = (
   req: any,
@@ -10,6 +11,13 @@ export type AuthedHandler = (
 // Returns 401 if not authenticated, otherwise injects userId into context
 export function withAuth(handler: AuthedHandler) {
   return async (req: Request, context?: any) => {
+    if (isCrossSiteMutation(req)) {
+      return NextResponse.json(
+        { success: false, error: 'Cross-site request blocked', code: 'CROSS_SITE_BLOCKED' },
+        { status: 403 }
+      );
+    }
+
     const { user, error } = await getUserFromRequest();
 
     if (!user || error) {

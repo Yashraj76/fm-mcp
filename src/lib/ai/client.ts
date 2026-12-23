@@ -1,5 +1,6 @@
 import { decrypt } from '@/lib/crypto'
 import { getAppSettings } from '@/lib/settings'
+import { assertAllowedAiBaseUrl } from '@/lib/net/ssrf-guard'
 import { sanitizeText } from '@/lib/utils/sanitizer'
 import { generateText } from 'ai'
 import { createAnthropic } from '@ai-sdk/anthropic'
@@ -61,6 +62,9 @@ export async function callAI(options: AICallOptions): Promise<string> {
   if (!apiKey && !['ollama', 'custom'].includes(provider)) {
     throw new Error('AI API key not configured. Go to Settings → AI to configure.')
   }
+  // Checked here as well as on save, because a stored URL may predate the check.
+  // Only these providers use a custom URL.
+  if (baseUrl && ['openai', 'ollama', 'custom'].includes(provider)) assertAllowedAiBaseUrl(baseUrl)
   const model = buildModel(provider, modelName, apiKey, baseUrl)
   const result = await generateText({
     model,

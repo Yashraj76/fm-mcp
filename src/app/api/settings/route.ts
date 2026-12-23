@@ -8,7 +8,14 @@ const settingsSchema = z.object({
   aiProvider: z.enum(['anthropic', 'openai', 'google', 'ollama', 'custom']).optional(),
   aiModel: z.string().min(1).optional(),
   aiApiKey: z.string().optional(),      // plain-text input, stored encrypted
-  aiBaseUrl: z.string().optional(),
+  aiBaseUrl: z.string().optional().superRefine((url, ctx) => {
+    if (!url) return
+    try {
+      assertAllowedAiBaseUrl(url)
+    } catch (e) {
+      ctx.addIssue({ code: 'custom', message: e instanceof Error ? e.message : 'Base URL is not allowed' })
+    }
+  }),
   aiMaxTokens: z.number().int().min(1).max(32768).optional(),
   aiTemperature: z.number().min(0).max(2).optional(),
 })
@@ -20,6 +27,7 @@ function maskKey(key: string): string {
 
 import { getAppSettings, userSettingsId } from '@/lib/settings'
 import { logger } from '@/lib/logger'
+import { assertAllowedAiBaseUrl } from '@/lib/net/ssrf-guard'
 
 export const GET = withAuth(async (req, { params, userId }) => {
     try {

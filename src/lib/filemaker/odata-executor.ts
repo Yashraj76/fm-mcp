@@ -1,3 +1,4 @@
+import { assertPublicHost } from '../net/ssrf-guard'
 import { Agent } from 'undici';
 import { FMConnection } from '@prisma/client';
 import { decrypt } from '../crypto';
@@ -67,10 +68,12 @@ async function odataFetch(
   init: Omit<RequestInit, 'signal'>,
   opName: string,
 ): Promise<string> {
+  await assertPublicHost(connection.host);
   const dispatcher = buildDispatcher(connection);
   try {
     const res = await fetch(url, {
       ...init,
+      redirect: 'manual',
       dispatcher,
       signal: AbortSignal.timeout(30_000),
     } as RequestInit & { dispatcher: Agent });

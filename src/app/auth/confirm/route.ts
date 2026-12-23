@@ -1,12 +1,12 @@
 import { type EmailOtpType } from '@supabase/supabase-js';
 import { type NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { safeRedirectPath } from '@/lib/auth/request-guards';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const token_hash = searchParams.get('token_hash');
   const type = searchParams.get('type') as EmailOtpType | null;
-  const next = searchParams.get('next') ?? '/';
 
   // Determine the correct public origin
   let targetOrigin = process.env.NEXT_PUBLIC_APP_URL;
@@ -15,6 +15,7 @@ export async function GET(request: NextRequest) {
     const proto = request.headers.get('x-forwarded-proto') || 'http';
     targetOrigin = `${proto}://${host}`;
   }
+  const next = safeRedirectPath(searchParams.get('next'), targetOrigin);
 
   if (token_hash && type) {
     const supabase = await createClient();

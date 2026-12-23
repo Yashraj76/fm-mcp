@@ -205,6 +205,7 @@ export class FileMakerClient {
     const response = await fetch(url, {
       ...options,
       headers,
+      redirect: 'manual', // a redirect could lead to a host the check above never saw
       dispatcher: this.dispatcher
     } as RequestInit & { dispatcher: Agent }).catch((err: unknown) => mapNetworkError(err))
 

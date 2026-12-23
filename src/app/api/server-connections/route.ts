@@ -5,10 +5,19 @@ import { encrypt } from '@/lib/crypto'
 import { z, ZodError } from 'zod'
 import { withAuth } from "@/lib/auth/api-guard";
 import { logger } from '@/lib/logger'
+import { assertPublicHost } from '@/lib/net/ssrf-guard'
+
+const publicHost = z.string().min(1).superRefine(async (host, ctx) => {
+  try {
+    await assertPublicHost(host)
+  } catch (e) {
+    ctx.addIssue({ code: 'custom', message: e instanceof Error ? e.message : 'Host is not allowed' })
+  }
+})
 
 const createSchema = z.object({
   name: z.string().min(1),
-  host: z.string().min(1),
+  host: publicHost,
   port: z.number().int().min(1).max(65535).default(443),
   adminUsername: z.string().min(1),
   adminPassword: z.string().min(1),
@@ -35,7 +44,7 @@ export const GET = withAuth(async (req, { params, userId }) => {
 export const POST = withAuth(async (req, { params, userId }) => {
     try {
     const body = await req.json()
-    const parsed = createSchema.parse(body)
+    const parsed = await createSchema.parseAsync(body)
     const server = await db.fMServerConnection.create({
       data: {
           userId: userId,

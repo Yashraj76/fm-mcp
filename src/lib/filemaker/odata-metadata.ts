@@ -1,3 +1,4 @@
+import { assertPublicHost } from '../net/ssrf-guard'
 import { XMLParser } from 'fast-xml-parser'
 import { Agent } from 'undici'
 import { decrypt } from '../crypto'
@@ -163,7 +164,9 @@ export async function fetchODataMetadata(
 
   let res: Response
   try {
+    await assertPublicHost(connection.host)
     res = await fetch(url, {
+      redirect: 'manual',
       headers: {
         Authorization: `Basic ${credentials}`,
         Accept: 'application/xml,text/xml',

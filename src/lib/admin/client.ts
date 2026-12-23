@@ -1,3 +1,4 @@
+import { assertPublicHost } from '@/lib/net/ssrf-guard'
 import { Agent } from 'undici'
 import { decrypt } from '@/lib/crypto'
 import { sanitizeText } from '@/lib/utils/sanitizer'
@@ -16,6 +17,7 @@ export class FMAdminClient {
   private config: FMServerConfig
   private dispatcher: Agent
   private token: string | null = null
+  private hostCheck: Promise<unknown> | null = null
 
   constructor(config: FMServerConfig) {
     this.config = config
@@ -27,13 +29,17 @@ export class FMAdminClient {
   }
 
   private async fetch(path: string, options: RequestInit = {}) {
+    // SSRF guard: never send admin credentials to an internal address.
+    if (!this.hostCheck) this.hostCheck = assertPublicHost(this.config.host)
+    await this.hostCheck
+
     const url = `${this.baseUrl}${path}`
     const headers = new Headers(options.headers || {})
     if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
     if (this.token && !headers.has('Authorization')) {
       headers.set('Authorization', `Bearer ${this.token}`)
     }
-    const res = await fetch(url, { ...options, headers, dispatcher: this.dispatcher } as any)
+    const res = await fetch(url, { ...options, headers, redirect: 'manual', dispatcher: this.dispatcher } as any)
     const text = await res.text()
     try {
       return { status: res.status, data: text ? JSON.parse(text) : {} }

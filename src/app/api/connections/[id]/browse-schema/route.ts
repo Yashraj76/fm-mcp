@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { withFMSession } from '@/lib/filemaker/session'
 import { Agent } from 'undici'
 import { decrypt } from '@/lib/crypto'
+import { assertPublicHost } from '@/lib/net/ssrf-guard'
 import { withAuth } from "@/lib/auth/api-guard";
 import { fetchODataMetadata } from '@/lib/filemaker/odata-metadata'
 import { logger } from '@/lib/logger'
@@ -13,6 +14,7 @@ import { logger } from '@/lib/logger'
  */
 async function fetchODataEntityNames(connection: any): Promise<string[]> {
   try {
+    await assertPublicHost(connection.host)
     const host = connection.host.startsWith('http') ? connection.host : `https://${connection.host}`
     const port = connection.port ? `:${connection.port}` : ''
     const dbName = encodeURIComponent(connection.database)
@@ -22,6 +24,7 @@ async function fetchODataEntityNames(connection: any): Promise<string[]> {
 
     const dispatcher = new Agent({ connect: { rejectUnauthorized: connection.sslVerify } })
     const res = await fetch(url, {
+      redirect: 'manual',
       headers: { Authorization: `Basic ${credentials}`, Accept: 'application/json' },
       dispatcher,
       signal: AbortSignal.timeout(10_000),

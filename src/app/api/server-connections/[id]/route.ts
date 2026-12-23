@@ -6,10 +6,19 @@ import { z, ZodError } from 'zod'
 import { withAuth } from "@/lib/auth/api-guard";
 import { getFMServerConnection } from '@/lib/db/user-scoped';
 import { logger } from '@/lib/logger'
+import { assertPublicHost } from '@/lib/net/ssrf-guard'
+
+const publicHost = z.string().min(1).superRefine(async (host, ctx) => {
+  try {
+    await assertPublicHost(host)
+  } catch (e) {
+    ctx.addIssue({ code: 'custom', message: e instanceof Error ? e.message : 'Host is not allowed' })
+  }
+})
 
 const updateSchema = z.object({
   name: z.string().min(1).optional(),
-  host: z.string().min(1).optional(),
+  host: publicHost.optional(),
   port: z.number().int().min(1).max(65535).optional(),
   adminUsername: z.string().min(1).optional(),
   adminPassword: z.string().optional(),
@@ -66,7 +75,7 @@ export const PUT = withAuth(async (req, { params, userId }) => {
     }
 
     const body = await req.json()
-    const parsed = updateSchema.parse(body)
+    const parsed = await updateSchema.parseAsync(body)
 
     const updated = await db.fMServerConnection.update({
       where: { id },
