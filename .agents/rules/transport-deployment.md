@@ -103,7 +103,7 @@ The `buildZodSchema` function must never throw. Unknown field types default to `
 
 ## RULE: SQLite Cannot Be Used on Vercel Production
 Vercel's filesystem is ephemeral — data written to SQLite is lost on each deploy. For production:
-- **Turso** — SQLite-compatible, works with Prisma via libsql adapter, free tier available
+- **Supabase** — Postgres, what this project uses
 - **Neon** — serverless Postgres, generous free tier
 - **PlanetScale** — MySQL-compatible serverless
 

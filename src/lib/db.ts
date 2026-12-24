@@ -26,9 +26,11 @@ function createPrismaClient(): PrismaClient {
 
   // Add pgBouncer-friendly params: short connect timeout + retry on closed
   // connections so the 15-minute hang (Error { kind: Closed }) never recurs.
-  const urlWithParams = url.includes('?')
-    ? `${url}&connect_timeout=10&pool_timeout=10`
-    : `${url}?connect_timeout=10&pool_timeout=10`
+  const separator = url.includes('?') ? '&' : '?'
+  // Refuse unencrypted connections to a remote database. Local ones may lack TLS.
+  const isLocal = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(url)
+  const ssl = isLocal || /[?&]sslmode=/.test(url) ? '' : '&sslmode=require'
+  const urlWithParams = `${url}${separator}connect_timeout=10&pool_timeout=10${ssl}`
 
   return new PrismaClient({
     datasources: { db: { url: urlWithParams } },

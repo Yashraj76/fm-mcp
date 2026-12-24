@@ -3,6 +3,7 @@ import {
   deriveConnectionBadgeState,
   deriveFMServerBadgeState,
   deriveServerHealthFlags,
+  isStatusStale,
   CONNECTION_BADGE,
   FM_SERVER_BADGE,
   SERVER_HEALTH_BADGE,
@@ -179,6 +180,16 @@ async function runTests() {
       assert.ok(SERVER_HEALTH_BADGE[flag]?.label, `SERVER_HEALTH_BADGE.${flag}.label must exist`)
     }
     console.log('  ✓ all badge configs have required fields')
+  }
+
+  console.log('\nTesting: isStatusStale — old successes are not trusted')
+  {
+    const now = Date.parse('2026-12-24T00:00:00Z')
+    assert.strictEqual(isStatusStale('connected', '2026-12-23T00:00:00Z', now), false)
+    assert.strictEqual(isStatusStale('connected', '2026-06-24T00:00:00Z', now), true)
+    assert.strictEqual(isStatusStale('online', null, now), true)
+    assert.strictEqual(isStatusStale('error', '2026-06-24T00:00:00Z', now), false)
+    console.log('  ✓ stale only for old or untested successes')
   }
 
   console.log('\n🎉 ALL CONNECTION STATUS TESTS PASSED! 🎉')

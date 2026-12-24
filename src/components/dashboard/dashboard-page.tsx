@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { STALE_BADGE, isStatusStale } from '@/lib/status/connection-status'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -111,7 +112,7 @@ export function DashboardPage() {
     queryFn: () => api.get<ConnectionSummary[]>('/api/connections'),
   })
 
-  // Fetch real activity logs from Turso (replaces static mockActivities)
+  // Fetch real activity logs (replaces static mockActivities)
   const { data: recentActivities = [], isLoading: activityLoading, isError: activityError } = useQuery<RecentActivity[]>({
     queryKey: ['recent-activity'],
     queryFn: async () => {
@@ -353,13 +354,14 @@ export function DashboardPage() {
               {connections.slice(0, 5).map((conn) => {
                 const config = statusConfig[conn.status as keyof typeof statusConfig] || statusConfig.disconnected
                 const StatusIcon = config.icon
+                const stale = isStatusStale(conn.status, conn.lastTested)
                 return (
                   <div
                     key={conn.id}
                     className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <StatusIcon className={`size-4 shrink-0 ${config.color}`} />
+                      <StatusIcon className={`size-4 shrink-0 ${stale ? STALE_BADGE.color : config.color}`} />
                       <div className="min-w-0">
                         <p className="text-sm font-medium truncate">{conn.name}</p>
                         <p className="text-xs text-muted-foreground truncate">
@@ -375,8 +377,8 @@ export function DashboardPage() {
                           })}
                         </span>
                       )}
-                      <Badge variant="outline" className={`text-[10px] ${config.badge}`}>
-                        {conn.status}
+                      <Badge variant="outline" className={`text-[10px] ${stale ? STALE_BADGE.badge : config.badge}`}>
+                        {stale ? STALE_BADGE.label : conn.status}
                       </Badge>
                     </div>
                   </div>

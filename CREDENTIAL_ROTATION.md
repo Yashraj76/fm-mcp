@@ -10,7 +10,6 @@
 |--------|---------------|-------------------|
 | `DATABASE_URL` / `DIRECT_URL` | Supabase PostgreSQL password | Full DB access |
 | `ENCRYPTION_KEY` | `process.env.ENCRYPTION_KEY` | Decrypts all stored FileMaker and AI credentials |
-| Turso auth token (if present in `.env`) | Turso dashboard | Secondary DB access |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase project settings | Client-side auth flows |
 
 ---
@@ -36,10 +35,6 @@ This stops *future* commits from including the file. Secrets already in git hist
 ### Supabase anon key (if leaked)
 1. Supabase Dashboard → Project Settings → API → Regenerate `anon` key
 2. Update `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel env vars and any client apps
-
-### Turso token (if present)
-1. Turso Dashboard → Tokens → Revoke the compromised token → Create new
-2. Update the token in Vercel env vars
 
 ---
 

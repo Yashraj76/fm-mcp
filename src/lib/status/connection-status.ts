@@ -5,6 +5,28 @@
  * rendering React components or mocking DB calls.
  */
 
+// ── Stale results ──────────────────────────────────────────────────────────
+
+/** A test result older than this says nothing about whether the host is up now. */
+export const STATUS_FRESH_MS = 7 * 24 * 60 * 60 * 1000
+
+/** True when a "working" status is too old (or was never tested) to be trusted. */
+export function isStatusStale(
+  status: string,
+  lastTested: string | Date | null | undefined,
+  now: number = Date.now(),
+): boolean {
+  if (status !== 'connected' && status !== 'online') return false
+  return !lastTested || now - new Date(lastTested).getTime() > STATUS_FRESH_MS
+}
+
+export const STALE_BADGE = {
+  label: 'Not checked recently',
+  dot: 'bg-muted-foreground/50',
+  badge: 'bg-muted text-muted-foreground border-border',
+  color: 'text-muted-foreground',
+}
+
 // ── Connection badge states ────────────────────────────────────────────────
 
 export type ConnectionBadgeState =

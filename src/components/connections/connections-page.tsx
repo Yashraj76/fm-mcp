@@ -29,6 +29,8 @@ import {
   deriveConnectionBadgeState,
   deriveFMServerBadgeState,
   CONNECTION_BADGE,
+  STALE_BADGE,
+  isStatusStale,
   FM_SERVER_BADGE,
 } from '@/lib/status/connection-status'
 
@@ -265,7 +267,9 @@ export function ConnectionsPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             {servers.map((server) => {
-              const sc = FM_SERVER_BADGE[deriveFMServerBadgeState(server.status)]
+              const sc = isStatusStale(server.status, server.lastTestedAt)
+                ? STALE_BADGE
+                : FM_SERVER_BADGE[deriveFMServerBadgeState(server.status)]
               return (
                 <Card key={server.id} className="py-0 gap-0 hover:border-foreground/20 transition-colors">
                   <CardContent className="p-4">
@@ -378,7 +382,7 @@ export function ConnectionsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {connections.map((conn) => {
               const badgeState = deriveConnectionBadgeState(conn.status, conn.hasBrowsedSchema)
-              const config = CONNECTION_BADGE[badgeState]
+              const config = isStatusStale(conn.status, conn.lastTested) ? STALE_BADGE : CONNECTION_BADGE[badgeState]
               const isTesting = testMutation.isPending && testMutation.variables === conn.id
               return (
                 <Card key={conn.id} className="py-0 gap-0 hover:border-foreground/20 transition-colors">

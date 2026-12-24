@@ -1,3 +1,4 @@
+import { STATUS_FRESH_MS } from '@/lib/status/connection-status'
 import { apiSuccess, apiServerError } from '@/lib/utils/api-response'
 import { db } from '@/lib/db'
 import { withAuth } from "@/lib/auth/api-guard";
@@ -8,8 +9,12 @@ export const GET = withAuth(async (req, { params, userId }) => {
     try {
     // One parallel wave of grouped queries. Each extra query or sequential
     // wave costs several database round trips, so derive totals from groups.
-    const [connectionGroups, serverGroups, tools, deployments, executionGroups] = await Promise.all([
+    const [connectionGroups, connectedConnections, serverGroups, tools, deployments, executionGroups] = await Promise.all([
       db.fMConnection.groupBy({ by: ['status'], where: { userId }, _count: { _all: true } }),
+      // Old successes don't count: the host may be long gone.
+      db.fMConnection.count({
+        where: { userId, status: 'connected', lastTested: { gte: new Date(Date.now() - STATUS_FRESH_MS) } },
+      }),
       db.mcpServer.groupBy({ by: ['status'], where: { userId }, _count: { _all: true } }),
       db.tool.count({ where: { server: { userId }, deletedAt: null } }),
       db.deployment.count({ where: { server: { userId } } }),
@@ -29,7 +34,6 @@ export const GET = withAuth(async (req, { params, userId }) => {
       .reduce((sum, g) => sum + g._count._all, 0)
 
     const connections = countOf(connectionGroups)
-    const connectedConnections = countOf(connectionGroups, 'connected')
     const servers = countOf(serverGroups)
     const activeServers = countOf(serverGroups, 'staging', 'deployed')
     const totalExecutions = countOf(executionGroups)
