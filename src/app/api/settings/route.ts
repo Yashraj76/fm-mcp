@@ -7,7 +7,7 @@ import { withAuth } from "@/lib/auth/api-guard";
 const settingsSchema = z.object({
   aiProvider: z.enum(['anthropic', 'openai', 'google', 'ollama', 'custom']).optional(),
   aiModel: z.string().min(1).optional(),
-  aiApiKey: z.string().optional(),      // plain-text input, stored encrypted
+  aiApiKey: z.string().nullable().optional(), // plain-text input, stored encrypted; null removes it
   aiBaseUrl: z.string().optional().superRefine((url, ctx) => {
     if (!url) return
     try {
@@ -26,6 +26,7 @@ function maskKey(key: string): string {
 }
 
 import { getAppSettings, userSettingsId } from '@/lib/settings'
+import { currentModel } from '@/lib/ai/models'
 import { logger } from '@/lib/logger'
 import { assertAllowedAiBaseUrl } from '@/lib/net/ssrf-guard'
 
@@ -37,7 +38,7 @@ export const GET = withAuth(async (req, { params, userId }) => {
       success: true,
       data: {
         aiProvider: settings.aiProvider,
-        aiModel: settings.aiModel,
+        aiModel: currentModel(settings.aiProvider, settings.aiModel),
         aiApiKeyMasked: maskKey(decryptedKey),
         aiApiKeySet: decryptedKey.length > 0,
         aiBaseUrl: settings.aiBaseUrl,
@@ -59,7 +60,9 @@ export const PUT = withAuth(async (req, { params, userId }) => {
     const updateData: any = {}
     if (parsed.aiProvider !== undefined) updateData.aiProvider = parsed.aiProvider
     if (parsed.aiModel !== undefined) updateData.aiModel = parsed.aiModel
-    if (parsed.aiApiKey !== undefined && parsed.aiApiKey !== '') {
+    if (parsed.aiApiKey === null) {
+      updateData.aiApiKeyEncrypted = ''
+    } else if (parsed.aiApiKey) {
       updateData.aiApiKeyEncrypted = encrypt(parsed.aiApiKey)
     }
     if (parsed.aiBaseUrl !== undefined) updateData.aiBaseUrl = parsed.aiBaseUrl
@@ -80,7 +83,7 @@ export const PUT = withAuth(async (req, { params, userId }) => {
       success: true,
       data: {
         aiProvider: settings.aiProvider,
-        aiModel: settings.aiModel,
+        aiModel: currentModel(settings.aiProvider, settings.aiModel),
         aiApiKeyMasked: maskKey(decryptedKey),
         aiApiKeySet: decryptedKey.length > 0,
         aiBaseUrl: settings.aiBaseUrl,

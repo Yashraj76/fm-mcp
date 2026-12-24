@@ -34,7 +34,7 @@ export const POST = withAuth(async (req, { params, userId }) => {
       }
     })
     const ok = result.trim().includes('OK')
-    return NextResponse.json({ success: true, data: { ok, response: result.trim() } })
+    return NextResponse.json({ success: true, data: { ok, provider, response: result.trim() } })
     } catch (e: any) {
     return NextResponse.json({
       success: false,

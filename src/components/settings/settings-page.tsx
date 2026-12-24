@@ -38,6 +38,7 @@ import {
   Info,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { MODEL_MAP } from '@/lib/ai/models'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
 interface SettingsData {
@@ -54,14 +55,6 @@ const AI_PROVIDERS = [
   { id: 'ollama', name: 'Ollama (Local)', desc: 'Models on your own machine' },
   { id: 'custom', name: 'Custom Provider', desc: 'Any OpenAI-compatible API' },
 ]
-
-const MODEL_MAP: Record<string, string[]> = {
-  openai: ['gpt-4', 'gpt-4o', 'gpt-4-turbo', 'gpt-4o-mini', 'gpt-3.5-turbo'],
-  anthropic: ['claude-opus-4-5', 'claude-sonnet-4-5', 'claude-3-5-haiku-20241022', 'claude-3-opus-20240229'],
-  google: ['gemini-1.5-pro', 'gemini-1.5-flash', 'gemini-2.0-flash'],
-  ollama: ['llama3.2', 'codellama', 'mistral', 'mixtral', 'qwen2.5-coder'],
-  custom: [],
-}
 
 const defaults: SettingsData = {
   ai: { provider: 'openai', model: '', baseUrl: '', maxTokens: 4096, temperature: 0.7 },
@@ -284,11 +277,23 @@ export function SettingsPage() {
     },
   })
 
+  const removeKeyMutation = useMutation({
+    mutationFn: () => api.put<any>('/api/settings', { aiApiKey: null }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['settings'] })
+      toast.success('API key removed')
+    },
+    onError: (err: any) => {
+      toast.error(err.message || 'Failed to remove the API key')
+    },
+  })
+
   const testAiMutation = useMutation({
     mutationFn: (d: { provider: string; apiKey: string; baseUrl: string }) =>
       api.post<{ ok: boolean; provider: string }>('/api/settings/test-ai', d),
     onSuccess: (data) => {
-      toast.success(`Connected to ${data.provider} — ${data.ok ? 'OK' : 'Failed'}`)
+      if (data.ok) toast.success(`Connected to ${data.provider}`)
+      else toast.error(`${data.provider} answered, but not as expected`)
     },
     onError: (err: any) => {
       toast.error(err.message || 'Connection test failed')
@@ -297,6 +302,7 @@ export function SettingsPage() {
 
   const [localSettings, setLocalSettings] = useState<Partial<SettingsData> | null>(null)
   const [tempApiKey, setTempApiKey] = useState('')
+  const [removeKeyOpen, setRemoveKeyOpen] = useState(false)
   const [testStatus, setTestStatus] = useState<'idle' | 'testing' | 'success' | 'error'>('idle')
 
   const base = { ...defaults, ...(settings || {}) }
@@ -337,7 +343,9 @@ export function SettingsPage() {
 
   const handleTestAi = async () => {
     const key = tempApiKey || ''
-    if (!key && edited.ai.provider !== 'ollama') { toast.error('Enter an API key first'); return }
+    // With nothing typed, the server tests the saved key, which belongs to the saved provider.
+    const canUseSavedKey = !!base.ai.apiKeyMasked && edited.ai.provider === base.ai.provider
+    if (!key && !canUseSavedKey && edited.ai.provider !== 'ollama') { toast.error('Enter an API key first'); return }
     setTestStatus('testing')
     try {
       const res = await testAiMutation.mutateAsync({ provider: edited.ai.provider, apiKey: key, baseUrl: edited.ai.baseUrl })
@@ -428,7 +436,15 @@ export function SettingsPage() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label className="text-sm font-medium flex items-center gap-1.5"><Key className="size-3.5" />API Key</Label>
-                {edited.ai.apiKeyMasked && !tempApiKey && <span className="text-xs text-muted-foreground font-mono">{edited.ai.apiKeyMasked}</span>}
+                {edited.ai.apiKeyMasked && !tempApiKey && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground font-mono">{edited.ai.apiKeyMasked}</span>
+                    <Button variant="ghost" size="sm" className="h-7 text-destructive hover:text-destructive" onClick={() => setRemoveKeyOpen(true)} disabled={removeKeyMutation.isPending}>
+                      {removeKeyMutation.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
+                      Remove key
+                    </Button>
+                  </div>
+                )}
               </div>
               <div className="flex gap-2">
                 <Input type="password" placeholder={edited.ai.apiKeyMasked ? 'Enter new key to replace...' : 'Enter your API key...'} value={tempApiKey} onChange={e => setTempApiKey(e.target.value)} className="flex-1 h-9 text-sm font-mono" />
@@ -473,6 +489,14 @@ export function SettingsPage() {
         {/* API Tokens */}
         <ApiTokensCard />
       </div>
+      <ConfirmDialog
+        open={removeKeyOpen}
+        onOpenChange={setRemoveKeyOpen}
+        title="Remove API key?"
+        description="AI features stop working until you add another key. This does not cancel the key with your AI provider, so if it was exposed, delete it there too."
+        confirmLabel="Remove key"
+        onConfirm={() => removeKeyMutation.mutate()}
+      />
     </div>
   )
 }

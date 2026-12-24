@@ -1,3 +1,4 @@
+import { currentModel, outputLimit } from '@/lib/ai/models'
 import { decrypt } from '@/lib/crypto'
 import { getAppSettings } from '@/lib/settings'
 import { assertAllowedAiBaseUrl } from '@/lib/net/ssrf-guard'
@@ -57,7 +58,7 @@ export async function callAI(options: AICallOptions): Promise<string> {
   const provider = options.configOverride?.provider || settings.provider
   const apiKey = options.configOverride?.apiKey || settings.apiKey
   const baseUrl = options.configOverride?.baseUrl || settings.baseUrl
-  const modelName = options.configOverride?.model || settings.model
+  const modelName = currentModel(provider, options.configOverride?.model || settings.model)
 
   if (!apiKey && !['ollama', 'custom'].includes(provider)) {
     throw new Error('AI API key not configured. Go to Settings → AI to configure.')
@@ -70,7 +71,7 @@ export async function callAI(options: AICallOptions): Promise<string> {
     model,
     system: options.systemPrompt,
     prompt: options.userMessage,
-    maxOutputTokens: options.maxOutputTokens || settings.maxTokens,
+    maxOutputTokens: outputLimit(provider, options.maxOutputTokens || settings.maxTokens),
   })
   return result.text
 }
